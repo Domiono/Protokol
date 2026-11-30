@@ -1,6 +1,6 @@
-# 30.11.2026 — canonical strony zasad i kontrola adresów SEO: PR w przygotowaniu
+# 30.11.2026 — canonical strony zasad i kontrola adresów SEO: PR #169 otwarty
 
-Dodano w gałęzi `codex/seo-canonical-zasady-20261130` jawny self-canonical `https://rentmor.pl/zasady.php` w `server/zasady.php` (commit `3a255d85fd3037aa66c3fcd6dec94bd2a72a4a5f`). W kodzie main nie było canonicala dla zasad; `public_metadata.php` go nie dopisuje. PR: do utworzenia. Testy GitHub: do potwierdzenia. Publikacja: niewykonana.
+Dodano jawny self-canonical `https://rentmor.pl/zasady.php` w `server/zasady.php` na gałęzi `codex/seo-canonical-zasady-20261130` (commit `3a255d85fd3037aa66c3fcd6dec94bd2a72a4a5f`). PR #169 jest otwarty i nie został scalony. Cztery kontrole GitHub Actions zakończyły się powodzeniem: bezpieczeństwo wdrożenia publicznego repozytorium, kalendarz rezerwacji, operacje najmu i edytor ofert. Publikacja zmian: niewykonana.
 
 Trzy poradniki (papier do żyrafy, Puzzi 10/1, agregat malarski) mają każdy własny canonical wskazujący na siebie i są wymienione w `sitemap.php`. Adres zagęszczarki to `https://rentmor.pl/zageszczarka-dro-masz-101-kg-do-kostki/`. Publiczne wyniki Google pokazują też starszy adres `https://rentmor.pl/index.php?id=693844ff66e57`. Bezpośrednie otwarcie starego adresu przekierowało do nowego slugu; potwierdza to działające przekierowanie, ale nie canonical wybrany przez Google w Search Console.
 
