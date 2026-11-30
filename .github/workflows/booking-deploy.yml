@@ -1,4 +1,4 @@
-name: Publish canonical for rental terms (PR 169)
+name: Synchronize deployment notes for PR 169
 on:
   push:
     branches: [release/canonical-zasady-pr169]
@@ -9,101 +9,49 @@ concurrency:
   group: rentmor-hosting-publication
   cancel-in-progress: false
 jobs:
-  publish:
-    if: github.repository == 'Domiono/Protokol' && github.event.before == '4e60691a174d385432c2815d0cd151c8b13dd108'
+  sync:
+    if: github.repository == 'Domiono/Protokol' && github.event.before == '103d38ca873113a5bcd797731849c7ab884eaaaa'
     runs-on: ubuntu-latest
-    timeout-minutes: 7
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 4e60691a174d385432c2815d0cd151c8b13dd108
+          ref: 6070f863907351dc983e7197d8947c36b168854f
           persist-credentials: false
       - run: python3 -m pip install --quiet paramiko==3.5.1
-      - name: Test PHP and publication rollback
-        run: |
-          php -l server/zasady.php
-          python3 deployment/page-statistics/test_transaction.py
-      - name: Publish and verify single canonical on the public page
+      - name: Sync the two project records and verify private modes and hashes
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: |
+          python3 deployment/progress-sync/sync.py
           python3 - <<'PY'
           import base64
-          from hashlib import sha256
-          from html.parser import HTMLParser
+          import hashlib
           import os
           from pathlib import Path
           import runpy
           import stat
-          import subprocess
-          import tempfile
-          import uuid
-
           import paramiko
-
-          helpers = runpy.run_path('deployment/page-statistics/publish.py')
-          read, put = helpers['read'], helpers['put']
-          url = 'https://rentmor.pl/zasady.php'
-          canonical = b'<link rel="canonical" href="https://rentmor.pl/zasady.php">'
-          anchor = b'<script src="https://cdn.tailwindcss.com"></script></head>'
-          target = 'public_html/zasady.php'
-          release = Path('server/zasady.php').read_bytes()
-          if release.count(canonical + anchor) != 1:
-              raise ValueError('Unexpected release source')
-
-          class HeadLinks(HTMLParser):
-              def __init__(self):
-                  super().__init__()
-                  self.in_head = False
-                  self.urls = []
-              def handle_starttag(self, name, attrs):
-                  if name == 'head':
-                      self.in_head = True
-                  if self.in_head and name == 'link':
-                      values = dict(attrs)
-                      if 'canonical' in values.get('rel', '').lower().split():
-                          self.urls.append(values.get('href'))
-              def handle_endtag(self, name):
-                  if name == 'head':
-                      self.in_head = False
-
-          def verify():
-              html, _ = helpers['public']('zasady.php')
-              links = HeadLinks()
-              links.feed(html.decode('utf-8'))
-              if links.urls != [url] or b'Zasady wynajmu' not in html:
-                  raise RuntimeError('Public page verification failed')
-              print('Public rental terms verified: exactly one expected canonical')
-
+          sync = runpy.run_path('deployment/progress-sync/sync.py')
           with paramiko.Transport((os.environ['FTP_SERVER'], 22222)) as transport:
               transport.start_client(timeout=25)
-              key = transport.get_remote_server_key().asbytes()
-              if base64.b64encode(sha256(key).digest()).decode().rstrip('=') not in helpers['PINS']:
-                  raise ValueError('Unexpected hosting key')
+              key = hashlib.sha256(transport.get_remote_server_key().asbytes()).digest()
+              if base64.b64encode(key).decode().rstrip('=') not in sync['PINS']:
+                  raise ValueError('Host key mismatch')
               transport.auth_password(os.environ['FTP_USERNAME'], os.environ['FTP_PASSWORD'], fallback=False)
               with paramiko.SFTPClient.from_transport(transport) as sftp:
-                  sftp.get_channel().settimeout(40)
-                  original = read(sftp, target)
-                  if original.count(canonical + anchor) == 1:
-                      verify()
-                  else:
-                      if original.count(anchor) != 1 or b'canonical' in original.lower():
-                          raise ValueError('Live source does not match the patch context')
-                      updated = original.replace(anchor, canonical + anchor, 1)
-                      with tempfile.NamedTemporaryFile(suffix='.php') as check:
-                          check.write(updated)
-                          check.flush()
-                          subprocess.run(['php','-l',check.name], check=True, stdout=subprocess.DEVNULL)
-                      private = 'rentmor-control-private'
-                      mode = sftp.lstat(private).st_mode
-                      if not stat.S_ISDIR(mode) or stat.S_IMODE(mode) & 0o077:
-                          raise ValueError('Expected private backup directory')
-                      folder = private + '/canonical-zasady-pr169-' + uuid.uuid4().hex
-                      sftp.mkdir(folder, mode=0o700)
-                      put(sftp, folder + '/zasady.php.before', original, 0o600)
-                      mode = stat.S_IMODE(sftp.lstat(target).st_mode)
-                      helpers['apply_transaction'](sftp, [(target, original, updated, mode)], [], verify)
-                      print('Private backup, guarded PHP update and readback verified')
+                  sftp.get_channel().settimeout(30)
+                  folder = 'rentmor-control-private/progress'
+                  if stat.S_IMODE(sftp.lstat(folder).st_mode) != 0o700:
+                      raise ValueError('Unexpected directory permissions')
+                  for name in sync['FILES']:
+                      target = folder + '/' + name
+                      if stat.S_IMODE(sftp.lstat(target).st_mode) != 0o600:
+                          raise ValueError('Unexpected file permissions')
+                      expected = hashlib.sha256((Path('docs') / name).read_bytes()).digest()
+                      if hashlib.sha256(sync['read'](sftp, target)).digest() != expected:
+                          raise ValueError('Private note differs')
+                  print('Both private deployment notes match the repository, mode 0600')
           PY
