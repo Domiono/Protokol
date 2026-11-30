@@ -1,3 +1,11 @@
+# 30.11.2026 — canonical strony zasad i kontrola adresów SEO: PR w przygotowaniu
+
+Dodano w gałęzi `codex/seo-canonical-zasady-20261130` jawny self-canonical `https://rentmor.pl/zasady.php` w `server/zasady.php` (commit `3a255d85fd3037aa66c3fcd6dec94bd2a72a4a5f`). W kodzie main nie było canonicala dla zasad; `public_metadata.php` go nie dopisuje. PR: do utworzenia. Testy GitHub: do potwierdzenia. Publikacja: niewykonana.
+
+Trzy poradniki (papier do żyrafy, Puzzi 10/1, agregat malarski) mają każdy własny canonical wskazujący na siebie i są wymienione w `sitemap.php`. Adres zagęszczarki to `https://rentmor.pl/zageszczarka-dro-masz-101-kg-do-kostki/`. Publiczne wyniki Google pokazują też starszy adres `https://rentmor.pl/index.php?id=693844ff66e57`; samo to nie potwierdza aktualnego przekierowania ani canonicala wybranego przez Google.
+
+Windsor pokazuje połączoną właściwość Search Console `sc-domain:rentmor.pl`, ale odczyt `get_data` jest wstrzymany: darmowy plan pozwala na jedno źródło, a połączone są Search Console i Profil Firmy Google. Nie odłączono źródła ani nie zmieniono planu. Windsor nie udostępnia Inspekcji URL; bez zalogowanej sesji GSC inspekcja Google-selected canonical pozostaje do wykonania. Prywatne kopie postępów na serwerze nie zostały zsynchronizowane.
+
 # 24.11.2026 — opublikowano zakreślenia notatek, Android 1.7.39 (54)
 
 PR #168 scalony. Cztery kontrole PR zakończone pomyślnie. Wydanie 45418477709 potwierdziło testy Androida i PHP, zgodność podpisu z poprzednim APK, publikację notebook_sync.php, kopie bezpieczeństwa i odczyt zwrotny instalatora. Pobieranie: https://rentmor.pl/download-app.php?release=54. Bez testu na fizycznym telefonie.
