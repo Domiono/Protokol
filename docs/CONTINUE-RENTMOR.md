@@ -1,3 +1,9 @@
+# 30.11.2026 — wdrożono adres kanoniczny strony zasad wynajmu
+
+PR #169 scalono do `main` w commicie `4e60691a174d385432c2815d0cd151c8b13dd108`. Wszystkie cztery kontrole PR zakończyły się powodzeniem. [Wdrożenie nr 46397462868](https://github.com/Domiono/Protokol/actions/runs/46397462868) przeszło test składni PHP oraz testy wycofywania zmian. Na hostingu zmieniono wyłącznie `zasady.php`, po utworzeniu prywatnej kopii. Potwierdzono odczyt pliku oraz publiczny HTML. Zwykłe wejście na stronę i wejście z parametrem zwróciły HTTP 200 oraz jeden znacznik kanoniczny prowadzący do `https://rentmor.pl/zasady.php`.
+
+Inspekcję adresów trzech poradników w Search Console odłożono. Wdrożenie dotyczyło wyłącznie strony zasad wynajmu.
+
 # 30.11.2026 — canonical strony zasad i kontrola adresów SEO: PR #169 otwarty
 
 Dodano jawny self-canonical `https://rentmor.pl/zasady.php` w `server/zasady.php` na gałęzi `codex/seo-canonical-zasady-20261130` (commit `3a255d85fd3037aa66c3fcd6dec94bd2a72a4a5f`). PR #169 jest otwarty i nie został scalony. Cztery kontrole GitHub Actions zakończyły się powodzeniem: bezpieczeństwo wdrożenia publicznego repozytorium, kalendarz rezerwacji, operacje najmu i edytor ofert. Publikacja zmian: niewykonana.
