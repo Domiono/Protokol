@@ -1,3 +1,7 @@
+# 01.12.2026 — odświeżenie PR #106 do aktualnego main, BEZ WDROŻENIA
+
+Po scaleniu i publikacji PR #169 (canonical strony zasad wynajmu) zsynchronizowano dokumentację agenta z aktualnym main. Zachowano wszystkie wpisy projektu i instrukcje statystyk; zmiana dotyczy wyłącznie dokumentacji agenta. PR #106 nadal jest draft i wymaga decyzji właściciela. Nowe kontrole GitHub Actions: do weryfikacji po aktualizacji gałęzi. Nie zmieniano produkcji, APK ani danych klientów.
+
 # 30.11.2026 — wdrożono adres kanoniczny strony zasad wynajmu
 
 PR #169 scalono do `main` w commicie `4e60691a174d385432c2815d0cd151c8b13dd108`. Wszystkie cztery kontrole PR zakończyły się powodzeniem. [Wdrożenie nr 46397462868](https://github.com/Domiono/Protokol/actions/runs/46397462868) przeszło test składni PHP oraz testy wycofywania zmian. Na hostingu zmieniono wyłącznie `zasady.php`, po utworzeniu prywatnej kopii. Potwierdzono odczyt pliku oraz publiczny HTML. Zwykłe wejście na stronę i wejście z parametrem zwróciły HTTP 200 oraz jeden znacznik kanoniczny prowadzący do `https://rentmor.pl/zasady.php`.
@@ -11,6 +15,10 @@ Dodano jawny self-canonical `https://rentmor.pl/zasady.php` w `server/zasady.php
 Trzy poradniki (papier do żyrafy, Puzzi 10/1, agregat malarski) mają każdy własny canonical wskazujący na siebie i są wymienione w `sitemap.php`. Adres zagęszczarki to `https://rentmor.pl/zageszczarka-dro-masz-101-kg-do-kostki/`. Publiczne wyniki Google pokazują też starszy adres `https://rentmor.pl/index.php?id=693844ff66e57`. Bezpośrednie otwarcie starego adresu przekierowało do nowego slugu; potwierdza to działające przekierowanie, ale nie canonical wybrany przez Google w Search Console.
 
 Windsor pokazuje połączoną właściwość Search Console `sc-domain:rentmor.pl`, ale odczyt `get_data` jest wstrzymany: darmowy plan pozwala na jedno źródło, a połączone są Search Console i Profil Firmy Google. Nie odłączono źródła ani nie zmieniono planu. Windsor nie udostępnia Inspekcji URL; bez zalogowanej sesji GSC inspekcja Google-selected canonical pozostaje do wykonania. Prywatne kopie postępów na serwerze nie zostały zsynchronizowane.
+
+# 25.11.2026 — synchronizacja dokumentacji agenta w PR #106
+
+Gałąź PR uwzględnia `main` po wydaniu Android 1.7.39 (54), wraz z historią publikacji zakreśleń z PR #168. Zakres zmian obejmuje dokumentację. Wyniki kontroli i stan przeglądu można sprawdzić w PR #106.
 
 # 24.11.2026 — opublikowano zakreślenia notatek, Android 1.7.39 (54)
 

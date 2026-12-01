@@ -1,3 +1,7 @@
+# 01.12.2026 — agent RentMor: synchronizacja PR #106 z main, BEZ WDROŻENIA
+
+Aktualizacja gałęzi dokumentacyjnej PR #106 po dziewięciu commitach main, w tym PR #169 i publikacji canonical dla `zasady.php`. Zachowano wszystkie nowsze wpisy oraz wcześniej naprawioną instrukcję statystyk. Zmiany wyłącznie w `AGENTS.md` i dokumentacji agenta; bez zmian wykonywalnego kodu, serwera, APK, cen czy danych klientów. Testy lokalne PHP/Android nieuruchamiane (dokumentacja). Wynik CI dla nowego commitu należy sprawdzić przed zatwierdzeniem PR. PR pozostaje draft, agent nie scala i nie wdraża.
+
 # 30.11.2026 — wdrożono adres kanoniczny strony zasad wynajmu
 
 PR #169 scalono do `main` w commicie `4e60691a174d385432c2815d0cd151c8b13dd108`. Wszystkie cztery kontrole PR zakończyły się powodzeniem. [Wdrożenie nr 46397462868](https://github.com/Domiono/Protokol/actions/runs/46397462868) przeszło test składni PHP oraz testy wycofywania zmian. Na hostingu zmieniono wyłącznie `zasady.php`, po utworzeniu prywatnej kopii. Potwierdzono odczyt pliku oraz publiczny HTML. Zwykłe wejście na stronę i wejście z parametrem zwróciły HTTP 200 oraz jeden znacznik kanoniczny prowadzący do `https://rentmor.pl/zasady.php`.
@@ -12,6 +16,10 @@ Trzy poradniki (papier do żyrafy, Puzzi 10/1, agregat malarski) mają każdy w�
 
 Windsor pokazuje połączoną właściwość Search Console `sc-domain:rentmor.pl`, ale odczyt `get_data` jest wstrzymany: darmowy plan pozwala na jedno źródło, a połączone są Search Console i Profil Firmy Google. Nie odłączono źródła ani nie zmieniono planu. Windsor nie udostępnia Inspekcji URL; bez zalogowanej sesji GSC inspekcja Google-selected canonical pozostaje do wykonania. Prywatne kopie postępów na serwerze nie zostały zsynchronizowane.
 
+# 25.11.2026 — synchronizacja dokumentacji agenta w PR #106
+
+Gałąź PR uwzględnia `main` po wydaniu Android 1.7.39 (54), wraz z historią publikacji zakreśleń z PR #168. Zakres zmian obejmuje dokumentację. Wyniki kontroli i stan przeglądu można sprawdzić w PR #106.
+
 # 24.11.2026 — opublikowano zakreślenia notatek, Android 1.7.39 (54)
 
 PR #168 scalony. Cztery kontrole PR zakończone pomyślnie. Wydanie 45418477709 potwierdziło testy Androida i PHP, zgodność podpisu z poprzednim APK, publikację notebook_sync.php, kopie bezpieczeństwa i odczyt zwrotny instalatora. Pobieranie: https://rentmor.pl/download-app.php?release=54. Bez testu na fizycznym telefonie.
@@ -19,6 +27,14 @@ PR #168 scalony. Cztery kontrole PR zakończone pomyślnie. Wydanie 45418477709 
 # 24.11.2026 — kolorowe zakreślenia w notatniku Androida
 
 Gałąź `codex/notebook-highlights`, Android 1.7.39 (54), numer PR do potwierdzenia. Edytor pozwala zakreślać fragmenty czterema kolorami i usuwać zakreślenie. Lista pokazuje zapisane kolory. Migracja SQLite dodaje maskę kolorów do istniejących wpisów. API obsługuje opcjonalną maskę i zachowuje ją przy odhaczeniu wpisu ze starszej aplikacji. Lokalny test PHP synchronizacji zaliczony, w tym zapis z emoji i obsługa starszego klienta. Rozszerzono test edytora Robolectric. Wynik Android CI, podpisany instalator, publikacja i synchronizacja prywatnych dzienników do potwierdzenia.
+
+# 19.11.2026 — agent RentMor: naprawa regresji dokumentacji PR #106, BEZ WDROŻENIA
+
+Przegląd diff PR #106 wykazał niezamierzone usunięcie z AGENTS.md obowiązkowej sekcji „Statystyki nowych treści — decyzja właściciela 17.11.2026”. Przywrócono ją w całości z aktualnego main, zachowując dodatkowe ograniczenia autonomicznego agenta. Brak zmian kodu wykonywalnego, danych klientów, hostingu, cen i APK. Poprzedni commit PR #106 miał 4 zielone kontrole GitHub Actions (booking calendar, repo deployment safety, full offer editor, rental operations); dla commitu z poprawką sprawdzić nowe CI. Lokalnych testów PHP/Android nie uruchamiano, ponieważ zmieniono wyłącznie dokumentację. PR pozostaje draft, właściciel decyduje o scaleniu. Prywatne kopie na serwerze nie były aktualizowane.
+
+# 18.11.2026 — agent RentMor: PR #106 zsynchronizowany z main, BEZ WDROŻENIA
+
+Przed kontynuacją sprawdzono AGENTS.md, dokumentację PR #106, dziennik i otwarte PR. PR #106 był 10 commitów za main po scaleniu PR167 ze statystykami podstron; zachowano najnowszy stan main, instrukcje agenta i wpisy projektu. To wyłącznie aktualizacja dokumentacyjna na gałęzi roboczej; nie zmieniono kodu, cen, danych ani produkcji. Weryfikacja CI nowego commitu: do potwierdzenia; testy lokalne PHP/Android nieuruchamiane. Właściciel ma przejrzeć PR #106, agent nie scala ani nie publikuje. Prywatne kopie na hostingu nie były synchronizowane.
 
 # 17.11.2026 — PR167: statystyki podstron OPUBLIKOWANE, Android1.7.38/code53
 
