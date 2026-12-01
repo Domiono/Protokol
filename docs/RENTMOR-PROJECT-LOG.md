@@ -1,3 +1,21 @@
+# 01.12.2026 — agent RentMor: synchronizacja PR #106 z main, BEZ WDROŻENIA
+
+Aktualizacja gałęzi dokumentacyjnej PR #106 po dziewięciu commitach main, w tym PR #169 i publikacji canonical dla `zasady.php`. Zachowano wszystkie nowsze wpisy oraz wcześniej naprawioną instrukcję statystyk. Zmiany wyłącznie w `AGENTS.md` i dokumentacji agenta; bez zmian wykonywalnego kodu, serwera, APK, cen czy danych klientów. Testy lokalne PHP/Android nieuruchamiane (dokumentacja). Wynik CI dla nowego commitu należy sprawdzić przed zatwierdzeniem PR. PR pozostaje draft, agent nie scala i nie wdraża.
+
+# 30.11.2026 — wdrożono adres kanoniczny strony zasad wynajmu
+
+PR #169 scalono do `main` w commicie `4e60691a174d385432c2815d0cd151c8b13dd108`. Wszystkie cztery kontrole PR zakończyły się powodzeniem. [Wdrożenie nr 46397462868](https://github.com/Domiono/Protokol/actions/runs/46397462868) przeszło test składni PHP oraz testy wycofywania zmian. Na hostingu zmieniono wyłącznie `zasady.php`, po utworzeniu prywatnej kopii. Potwierdzono odczyt pliku oraz publiczny HTML. Zwykłe wejście na stronę i wejście z parametrem zwróciły HTTP 200 oraz jeden znacznik kanoniczny prowadzący do `https://rentmor.pl/zasady.php`.
+
+Inspekcję adresów trzech poradników w Search Console odłożono. Wdrożenie dotyczyło wyłącznie strony zasad wynajmu.
+
+# 30.11.2026 — canonical strony zasad i kontrola adresów SEO: PR #169 otwarty
+
+Dodano jawny self-canonical `https://rentmor.pl/zasady.php` w `server/zasady.php` na gałęzi `codex/seo-canonical-zasady-20261130` (commit `3a255d85fd3037aa66c3fcd6dec94bd2a72a4a5f`). PR #169 jest otwarty i nie został scalony. Cztery kontrole GitHub Actions zakończyły się powodzeniem: bezpieczeństwo wdrożenia publicznego repozytorium, kalendarz rezerwacji, operacje najmu i edytor ofert. Publikacja zmian: niewykonana.
+
+Trzy poradniki (papier do żyrafy, Puzzi 10/1, agregat malarski) mają każdy własny canonical wskazujący na siebie i są wymienione w `sitemap.php`. Adres zagęszczarki to `https://rentmor.pl/zageszczarka-dro-masz-101-kg-do-kostki/`. Publiczne wyniki Google pokazują też starszy adres `https://rentmor.pl/index.php?id=693844ff66e57`. Bezpośrednie otwarcie starego adresu przekierowało do nowego slugu; potwierdza to działające przekierowanie, ale nie canonical wybrany przez Google w Search Console.
+
+Windsor pokazuje połączoną właściwość Search Console `sc-domain:rentmor.pl`, ale odczyt `get_data` jest wstrzymany: darmowy plan pozwala na jedno źródło, a połączone są Search Console i Profil Firmy Google. Nie odłączono źródła ani nie zmieniono planu. Windsor nie udostępnia Inspekcji URL; bez zalogowanej sesji GSC inspekcja Google-selected canonical pozostaje do wykonania. Prywatne kopie postępów na serwerze nie zostały zsynchronizowane.
+
 # 25.11.2026 — synchronizacja dokumentacji agenta w PR #106
 
 Gałąź PR uwzględnia `main` po wydaniu Android 1.7.39 (54), wraz z historią publikacji zakreśleń z PR #168. Zakres zmian obejmuje dokumentację. Wyniki kontroli i stan przeglądu można sprawdzić w PR #106.
