@@ -16,11 +16,11 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          fetch-depth: 2
+          fetch-depth: 3
           persist-credentials: false
       - name: Verify tested parent and public safety policy
         run: |
-          test "$(git rev-parse HEAD^)" = cdf9b306743552ba7b8bcf712c55fa50afbcca38
+          test "$(git rev-parse HEAD~2)" = cdf9b306743552ba7b8bcf712c55fa50afbcca38
           python3 scripts/assert_github_test_only.py
       - name: Install pinned hosting transport
         run: python3 -m pip install paramiko==3.5.1

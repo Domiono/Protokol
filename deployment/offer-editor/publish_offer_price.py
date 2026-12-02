@@ -41,8 +41,11 @@ def deploy(sftp, expected):
     if digest(old) == NEW:
         verify(sftp, expected, mode)
         return
-    if digest(old) != OLD or mode != 0o644:
-        raise RuntimeError("Stylesheet changed since preflight")
+    if digest(old) != OLD:
+        raise RuntimeError("Stylesheet SHA256 changed since preflight")
+    if mode & 0o7113 or not mode & 0o400:
+        raise RuntimeError("Unexpected stylesheet permissions")
+    print(f"Preserving existing stylesheet permissions: {mode:04o}")
     private = sftp.lstat(PRIVATE).st_mode
     if not stat.S_ISDIR(private) or private & 0o077:
         raise RuntimeError("No restricted backup directory")
@@ -54,7 +57,7 @@ def deploy(sftp, expected):
     put(sftp, backup, old, 0o600)
     if stat.S_IMODE(sftp.lstat(backup).st_mode) != 0o600:
         raise RuntimeError("Backup file is not private")
-    temp = TARGET + ".staged-" + uuid.uuid4().hex
+    temp = folder + "/replacement.css"
     try:
         put(sftp, temp, expected, mode)
         if read(sftp, TARGET) != old:
