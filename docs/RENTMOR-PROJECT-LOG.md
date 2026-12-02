@@ -1,3 +1,9 @@
+# 02.12.2026 — cena i kaucja na kartach ofert w układzie komputerowym
+
+CSS wspólnego szablonu kart sprzętu zapobiega ściskaniu bloku ceny po wstawieniu formularza Mortii. Stawka, etykieta „/ doba” i kaucja nie łamią się przy szerokości komputerowej; układ mobilny bez zmian. Nie zmieniano kwot, formularza, danych ani APK (ostatnia wersja Android 1.7.39 / 54).
+
+Lokalny Chromium na kopii HTML oferty Bosch GWS 2200 z publicznym CSS i Mortii: odtworzono błąd przy 980 px, sprawdzono poprawkę przy 768, 980, 1280, 390 i 320 px. Bez wysyłania rezerwacji. Draft PR z gałęzi `codex/offer-price-desktop-20261202`; numer, CI i publikacja do potwierdzenia. Brak zmian na hostingu i brak synchronizacji prywatnych kopii.
+
 # 02.12.2026 — opublikowano dodatki w publicznym formularzu rezerwacji
 
 Formularz Mortii udostępnia wybór dodatków na podstawie identyfikatora aktualnej oferty. Klient może wysłać zgłoszenie bruzdownicy Stalco z odkurzaczem przemysłowym za 100 zł/dobę. Dodano też opcje z opublikowanego katalogu dla żyrafy Stanley, szlifierek, ukośnicy, myjki i Puzzi. Podsumowanie przelicza stawkę i koszt dodatków kupowanych na sztuki.
