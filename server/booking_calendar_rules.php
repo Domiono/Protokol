@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__.'/booking_options.php';
 /** Pure availability projection. No contacts, copy IDs or reservation details leave this function. */
 function rm_calendar_month(array $in,array $schedule,array $catalogue,array $items,array $assets,?DateTimeImmutable $now=null): array {
     $tz=new DateTimeZone('Europe/Warsaw');$now=($now??new DateTimeImmutable('now',$tz))->setTimezone($tz);
@@ -9,8 +10,9 @@ function rm_calendar_month(array $in,array $schedule,array $catalogue,array $ite
         throw new InvalidArgumentException('Wybierz sprzęt, miesiąc i liczbę dób od 1 do 365.');
     $first=new DateTimeImmutable($month.'-01',$tz);$horizon=$now->modify('+365 days')->format('Y-m-d');
     if($month<$now->format('Y-m')||$month>substr($horizon,0,7))throw new InvalidArgumentException('Wybierz miesiąc w ciągu najbliższego roku.');
-    $product=null;foreach($catalogue['products'] as $p)if(($p['name']??null)===$name){$product=$p;break;}
+    $product=rm_booking_product($catalogue,'name',$name);
     if($product===null)throw new InvalidArgumentException('Wybierz sprzęt z aktualnego katalogu.');
+    $selected=rm_booking_selected_options($in['booking_options']??'', $product, $catalogue);
     // Candidate availability can open at a timed return + buffer, even between quarter-hours.
     $edges=[];
     foreach($items as $r){
@@ -35,12 +37,11 @@ function rm_calendar_month(array $in,array $schedule,array $catalogue,array $ite
                 $eligible=true;
                 $candidate=['id'=>'calendar-probe-not-saved','equipment'=>$name,'start_date'=>$date,'time'=>$clock];
                 $candidate+=rm_booking_duration(['start_date'=>$date,'time'=>$clock,'rental_days'=>$days]);
-                $picked=rm_auto_pick_asset($candidate,$items,$assets);
-                if(($picked['error']??'')===''&&!empty($picked['asset']['id']))$slots[$clock]=true;
+                if(rm_booking_options_available($candidate,$selected,$items,$assets))$slots[$clock]=true;
             }
         }
         $available=array_keys($slots);sort($available,SORT_STRING);
         $result[]=['date'=>$date,'status'=>$available?'available':($eligible?'busy':'closed'),'slots'=>$available];
     }
-    return ['month'=>$month,'rental_days'=>(int)$days,'days'=>$result];
+    return ['month'=>$month,'rental_days'=>(int)$days,'days'=>$result] + ($selected ? ['options_checked'=>true] : []);
 }

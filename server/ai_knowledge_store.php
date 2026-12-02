@@ -11,7 +11,7 @@ function rm_ai_knowledge_text(string $text,int $max): string {
     if(strlen($text)>$max){$text=substr($text,0,$max);while(preg_match('//u',$text)!==1)$text=substr($text,0,-1);}
     return $text;
 }
-function rm_ai_catalogue(string $file): array {
+function rm_ai_catalogue(string $file, bool $includeIds = false): array {
     if(is_link($file)||!is_file($file)||filesize($file)>1048576)throw new RuntimeException('Katalog strony jest niedostępny.');
     $raw=file_get_contents($file);$data=json_decode((string)$raw,true);
     if(!is_array($data)||!array_is_list($data)||count($data)>150)throw new RuntimeException('Katalog strony jest nieprawidłowy.');
@@ -20,8 +20,10 @@ function rm_ai_catalogue(string $file): array {
         if(!is_array($p)||!is_string($p['name']??null)||!is_numeric($p['price']??null)||!is_numeric($p['deposit']??null))throw new RuntimeException('Nieprawidłowa pozycja katalogu.');
         $price=(float)$p['price'];$deposit=(float)$p['deposit'];
         if(!is_finite($price)||!is_finite($deposit)||$price<0||$deposit<0)throw new RuntimeException('Nieprawidłowa cena katalogu.');
-        $out[]=['name'=>rm_ai_knowledge_text($p['name'],300),'price_pln_per_day'=>$price,'deposit_pln'=>$deposit,
+        $product=['name'=>rm_ai_knowledge_text($p['name'],300),'price_pln_per_day'=>$price,'deposit_pln'=>$deposit,
             'description'=>rm_ai_knowledge_text(is_string($p['desc']??null)?$p['desc']:'',6000)];
+        if ($includeIds && is_string($p['id']??null)) $product['id'] = $p['id'];
+        $out[] = $product;
     }
     return ['products'=>$out,'sha256'=>hash('sha256',(string)$raw)];
 }

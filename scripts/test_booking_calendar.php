@@ -9,6 +9,7 @@ try{
     copy(dirname(__DIR__).'/server/booking_schedule.php',$tmp.'/booking_schedule.php');
     copy($source.'/rental_inventory.php',$tmp.'/rental_inventory.php');
     copy($rules,$tmp.'/booking_calendar_rules.php');
+    copy(dirname(__DIR__).'/server/booking_options.php',$tmp.'/booking_options.php');
     file_put_contents($tmp.'/private_rental_files.php','<?php function rm_rental_file(string $name): string { throw new RuntimeException("No real storage in fixture tests"); }');
     require $tmp.'/booking_schedule.php';require $tmp.'/rental_inventory.php';require $tmp.'/booking_calendar_rules.php';
     $checks=0;
