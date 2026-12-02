@@ -1,0 +1,41 @@
+name: Publish tested public booking options
+on:
+  push:
+    branches: [release/public-booking-options-pr170]
+    paths: [.github/workflows/booking-deploy.yml]
+permissions:
+  contents: read
+concurrency:
+  group: rentmor-hosting-publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'Domiono/Protokol' && github.ref == 'refs/heads/release/public-booking-options-pr170'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Verify the tested parent and public safety policy
+        run: |
+          test "$(git rev-parse HEAD^)" = ba893ed7fc1f2634e581c60498cc4f4e2fbbf5e1
+          python3 scripts/assert_github_test_only.py
+      - name: Recheck booking behavior on synthetic data
+        run: |
+          php -l server/mortii_api.php
+          php -l server/booking_calendar.php
+          php scripts/test_booking_calendar.php
+          php scripts/test_multi_equipment_calendar.php
+          php scripts/test_rental_rules.php
+          node --check server/mortii.js
+          node scripts/test_booking_calendar_dom.cjs
+      - name: Install hosting transport
+        run: python3 -m pip install paramiko==3.5.1
+      - name: Apply the tested patch with private backup and verify public GETs
+        run: python3 deployment/booking-calendar/publish_booking_options.py
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
