@@ -422,7 +422,10 @@ if ($is_logged && $_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
 
-        try { $offerContent=rm_save_offer_content($old_item??[], $_POST); }
+        try {
+            $offerContent=rm_save_offer_content($old_item??[], $_POST);
+            $bookingOptions=rm_save_booking_options($old_item??[], $_POST);
+        }
         catch (InvalidArgumentException $e) { rm_admin_reject($e->getMessage()); }
 
         // New and old photo changes are validated before any file is moved.
@@ -465,7 +468,7 @@ if ($is_logged && $_SERVER['REQUEST_METHOD'] === 'POST') {
             'id' => $is_update ? $old_item['id'] : uniqid(),
             'name' => htmlspecialchars(trim($_POST['name'] ?? ''), ENT_QUOTES, 'UTF-8'),
             'category' => $_POST['category'] ?? 'budowlane',
-            'desc' => htmlspecialchars(trim($_POST['desc'] ?? ''), ENT_QUOTES, 'UTF-8'),
+            'desc' => htmlspecialchars(rm_booking_remove_legacy_price_text($old_item??[], trim($_POST['desc'] ?? '')), ENT_QUOTES, 'UTF-8'),
 
             /* POLA SEO */
             'seo_title' => trim($_POST['seo_title'] ?? ''),
@@ -481,7 +484,7 @@ if ($is_logged && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 : 0
         ];
 
-        $item_data=array_replace($old_item??[], $item_data, $offerContent);
+        $item_data=array_replace($old_item??[], $item_data, $offerContent, $bookingOptions);
         if ($is_update) {
             foreach ($current_data as &$p) {
                 if (($p['id'] ?? '') === ($_POST['id'] ?? '')) {
@@ -1474,6 +1477,8 @@ if (isset($_GET['edit_id'])) {
                             <option value="czyszczace" <?php echo ($edit_item['category'] ?? '') == 'czyszczace' ? 'selected' : ''; ?>>Czyszczące</option>
                         </select>
                     </div>
+
+                    <?php require __DIR__ . '/booking_options_form.php'; ?>
 
                     <textarea
                         name="desc"

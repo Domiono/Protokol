@@ -8,41 +8,100 @@ function rm_booking_product(array $catalogue, string $field, string $value): ?ar
     return null;
 }
 
-/** Options from the published offers, keyed by catalogue ID so renaming an offer is safe. */
-function rm_booking_options(array $product, array $catalogue): array {
+/** Defaults for offers published before booking options were editable. */
+function rm_booking_option_config(array $product): array {
+    if (isset($product['booking_options']) && is_array($product['booking_options'])) {
+        return $product['booking_options'];
+    }
     $vacuum = ['id'=>'odkurzacz', 'label'=>'Odkurzacz przemysłowy w zestawie', 'vacuum'=>true];
-    $options = match ($product['id'] ?? '') {
+    $paper = ['id'=>'papier', 'label'=>'Papier ścierny', 'mode'=>'unit', 'amount'=>5];
+    return match ($product['id'] ?? '') {
         '6ab6cfbd73d86' => [
-            $vacuum + ['set_rate'=>100],
-            ['id'=>'tarcze-stalco', 'label'=>'Tarcze diamentowe Stalco', 'unit_price'=>25],
+            $vacuum + ['mode'=>'bundle', 'amount'=>100],
+            ['id'=>'tarcze-stalco', 'label'=>'Tarcze diamentowe Stalco', 'mode'=>'unit', 'amount'=>25],
         ],
         '6abd5dfc9d518' => [
-            $vacuum + ['daily_price'=>40],
-            ['id'=>'tarcza-beton', 'label'=>'Tarcza do betonu (rozliczana wg zużycia)'],
-            ['id'=>'tarcza-subit', 'label'=>'Tarcza do subitu, lepiku i powłok', 'daily_price'=>150],
+            $vacuum + ['mode'=>'daily', 'amount'=>40],
+            ['id'=>'tarcza-beton', 'label'=>'Tarcza do betonu (rozliczana wg zużycia)', 'mode'=>'usage'],
+            ['id'=>'tarcza-subit', 'label'=>'Tarcza do subitu, lepiku i powłok', 'mode'=>'daily', 'amount'=>150],
         ],
-        '693ecbe87b9af', '693980243f70c' => [$vacuum + ['set_rate'=>90]],
+        '693ecbe87b9af', '693980243f70c' => [$vacuum + ['mode'=>'bundle', 'amount'=>90]],
         '6939555d972d7' => [
-            ['id'=>'t-racer', 'label'=>'Przystawka do mycia kostki T-Racer', 'set_rate'=>210],
+            ['id'=>'t-racer', 'label'=>'Przystawka do mycia kostki T-Racer', 'mode'=>'bundle', 'amount'=>210],
         ],
         '69388418830b8' => [
-            ['id'=>'proszek-mr760', 'label'=>'Proszek Karcher MR 760 (porcje po 100 g)', 'unit_price'=>10],
+            ['id'=>'proszek-mr760', 'label'=>'Proszek Karcher MR 760 (porcje po 100 g)', 'mode'=>'unit', 'amount'=>10],
         ],
-        '69384693e2cb9', '69385df56774a' => [
-            ['id'=>'papier', 'label'=>'Papier ścierny', 'unit_price'=>5],
+        '69384693e2cb9' => [
+            ['id'=>'odkurzacz', 'label'=>$vacuum['label'], 'mode'=>'linked', 'bundle_id'=>'69385df56774a'],
+            $paper,
         ],
+        '69385df56774a' => [$paper],
         default => [],
     };
-    if (($product['id'] ?? '') === '69384693e2cb9') {
-        $bundle = rm_booking_product($catalogue, 'id', '69385df56774a');
-        if ($bundle !== null) {
-            array_unshift($options, [
-                'id'=>'odkurzacz', 'label'=>$vacuum['label'], 'bundle'=>$bundle['name'],
-                'set_rate'=>$bundle['price_pln_per_day'], 'deposit'=>$bundle['deposit_pln'],
-            ]);
+}
+
+function rm_booking_options(array $product, array $catalogue): array {
+    $options = [];
+    foreach (rm_booking_option_config($product) as $row) {
+        $option = ['id'=>$row['id'], 'label'=>$row['label']];
+        switch ($row['mode']) {
+            case 'linked':
+                $bundle = rm_booking_product($catalogue, 'id', $row['bundle_id']);
+                if ($bundle === null) continue 2;
+                $option += ['bundle'=>$bundle['name'], 'set_rate'=>$bundle['price_pln_per_day'],
+                    'deposit'=>$bundle['deposit_pln']];
+                break;
+            case 'bundle':
+                $option['set_rate'] = $row['amount'];
+                break;
+            case 'daily':
+                $option['daily_price'] = $row['amount'];
+                break;
+            case 'unit':
+                $option['unit_price'] = $row['amount'];
+                break;
         }
+        if (!empty($row['vacuum'])) $option['vacuum'] = true;
+        $options[] = $option;
     }
     return $options;
+}
+
+function rm_booking_option_price_text(array $option): string {
+    $format = static fn($price) => rtrim(rtrim(number_format((float)$price, 2, ',', ' '), '0'), ',');
+    if (isset($option['set_rate'])) return $format($option['set_rate']).' zł/doba za zestaw';
+    if (isset($option['daily_price'])) return '+'.$format($option['daily_price']).' zł/doba';
+    if (isset($option['unit_price'])) return $format($option['unit_price']).' zł/szt.';
+    return '';
+}
+
+function rm_render_booking_options(array $product): string {
+    $products = [];
+    foreach (rm_booking_option_config($product) as $row) {
+        if ($row['mode'] !== 'linked') continue;
+        $path = __DIR__.'/data.json';
+        $raw = is_file($path) ? file_get_contents($path) : false;
+        $catalogue = $raw === false ? [] : json_decode($raw, true);
+        foreach (is_array($catalogue) ? $catalogue : [] as $bundle) {
+            if (($bundle['id'] ?? null) === $row['bundle_id']) {
+                $products[] = ['id'=>$bundle['id'], 'name'=>$bundle['name'],
+                    'price_pln_per_day'=>$bundle['price'], 'deposit_pln'=>$bundle['deposit']];
+                break;
+            }
+        }
+        break;
+    }
+    $options = rm_booking_options($product, ['products'=>$products]);
+    if (!$options) return '';
+    $html = '<section class="mb-5" data-rm-booking-options><h3 class="text-lg font-bold mb-2">Dodatki do rezerwacji</h3><ul class="list-disc pl-5 space-y-2">';
+    foreach ($options as $option) {
+        $price = rm_booking_option_price_text($option);
+        $html .= '<li>'.htmlspecialchars($option['label'], ENT_QUOTES, 'UTF-8');
+        if ($price !== '') $html .= ' <strong class="inline-block">'.htmlspecialchars($price, ENT_QUOTES, 'UTF-8').'</strong>';
+        $html .= '</li>';
+    }
+    return $html.'</ul></section>';
 }
 
 function rm_booking_public_product(array $product, array $catalogue): array {

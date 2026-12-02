@@ -1,3 +1,7 @@
+# 02.12.2026 — ustawianie cen dodatków przy dodawaniu i edycji sprzętu
+
+Sekcja „Dodatki do rezerwacji” w edycji WWW i Androida zapisuje opcje w tym samym katalogu, z którego korzystają strona, kalendarz i zgłoszenie. Istniejące opcje mają dotychczasowe stawki. Edycja starszym klientem zachowuje dodatki. Testy PHP, HTTP, JS i Android zaliczone. [PR #172](https://github.com/Domiono/Protokol/pull/172). [Wdrożenie #46965100069](https://github.com/Domiono/Protokol/actions/runs/46965100069) zweryfikowało publiczną cenę zestawu, odczyt kodu oraz podpis i publiczne bajty [APK 1.7.40 (55)](https://rentmor.pl/download-app.php?release=55). Ścieżka w aplikacji: edycja sprzętu → Warunki wynajmu → Dodatki do rezerwacji. Test usuwania dawnej stawki T-Racera i prywatne kopie postępów są sprawdzane w końcowym przebiegu.
+
 # 02.12.2026 — opublikowano publiczny wybór dodatków do rezerwacji
 
 Zmiana w kodzie formularza Mortii, API i wspólnym kalendarzu. Bruzdownica z odkurzaczem kosztuje 100 zł/dobę. Wybór opcji trafia do zgłoszenia w panelu i aplikacji. Kalendarz i zapis sprawdzają oba urządzenia. Potwierdzając zgłoszenie dla ofert bez osobnego zestawu w katalogu, obsługa przypisuje dodatkowy egzemplarz w edytorze wielopozycyjnym. Żyrafa z odkurzaczem wykorzystuje istniejącą ofertę zestawu.

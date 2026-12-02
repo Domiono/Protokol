@@ -269,6 +269,7 @@ if ($method === 'GET') {
     foreach (rm_read_equipment_names() as $name) $equipment[$name]=true;
     rm_json_response(200, [
         'ok'=>true, 'role'=>$role, 'server_time'=>date(DATE_ATOM), 'multi_equipment_reservations'=>true,
+        'booking_options_editor'=>$role === 'admin',
         'assets'=>array_map(function($a)use($role){if($role!=='admin')foreach(($a['repairs']??[]) as $i=>$r)unset($a['repairs'][$i]['cost']);return $a;},rm_read_assets()),
         'protocols'=>array_values($protocols), 'customers'=>array_values($customers), 'expenses'=>($role === 'admin' ? array_values(rm_read_json_file(rm_rental_file('costs.json'), [])) : []), 'reservations'=>array_values(array_map(function($r) use ($role) { if ($role !== 'admin') { $r=rm_hide_rental_finance($r); } return $r; }, rm_read_json_file(rm_rental_file('reservations.json'), []))), 'equipment'=>array_keys($equipment), 'site_stats'=>($role === 'admin' ? $siteStats : []), 'site_products'=>($role === 'admin' ? array_values(array_map('rm_offer_for_editor',$inventory)) : [])
     ]);
@@ -431,7 +432,10 @@ foreach ($operations as $op) {
             if ($found<0 && !empty($op['product_id'])) {
                 flock($lock,LOCK_UN); fclose($lock); $results[]=['op_id'=>$opId,'ok'=>false,'permanent'=>true,'error'=>'Oferta została usunięta. Odśwież listę.']; continue;
             }
-            try { $offerContent=rm_save_offer_content($old,$op); }
+            try {
+                $offerContent=rm_save_offer_content($old,$op);
+                $bookingOptions=rm_save_booking_options($old,$op);
+            }
             catch (InvalidArgumentException $e) {
                 flock($lock,LOCK_UN); fclose($lock); $results[]=['op_id'=>$opId,'ok'=>false,'permanent'=>true,'error'=>$e->getMessage()]; continue;
             }
@@ -472,11 +476,11 @@ foreach ($operations as $op) {
                 } else @unlink($destination);
             }
             $item=['id'=>$id,'name'=>htmlspecialchars($name,ENT_QUOTES,'UTF-8'),'category'=>$category,
-                'desc'=>htmlspecialchars($desc,ENT_QUOTES,'UTF-8'),'seo_title'=>rm_text($op,'seo_title',180),
+                'desc'=>htmlspecialchars(rm_booking_remove_legacy_price_text($old,$desc),ENT_QUOTES,'UTF-8'),'seo_title'=>rm_text($op,'seo_title',180),
                 'seo_description'=>rm_text($op,'seo_description',320),'price'=>round((float)$price,2),
                 'deposit'=>round((float)$deposit,2),'olx'=>rm_text($op,'olx',500),'images'=>$images,
                 'date'=>date('Y-m-d H:i'),'phone_clicks'=>(int)($old['phone_clicks']??0)];
-            $item=array_replace($old,$item,$offerContent);
+            $item=array_replace($old,$item,$offerContent,$bookingOptions);
             if($found>=0) $items[$found]=$item; else array_unshift($items,$item);
             $ok=true;
         }

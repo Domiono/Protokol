@@ -2,7 +2,7 @@ import tempfile,shutil,json,hashlib,subprocess,urllib.request,time,pathlib,os
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory() as td:
  p=pathlib.Path(td);shutil.copy(ROOT/'server/protocol_sync.php',p/'protocol_sync.php')
- for dependency in ['offer_content.php','rental_offer_details.php','rental_offer_details_extra.php']:shutil.copy(ROOT/'server'/dependency,p/dependency)
+ for dependency in ['offer_content.php','rental_offer_details.php','rental_offer_details_extra.php','booking_options.php','booking_options_admin.php']:shutil.copy(ROOT/'server'/dependency,p/dependency)
  shutil.copy(ROOT/'server/rental_inventory.php',p/'rental_inventory.php')
  shutil.copy(ROOT/'server/private_rental_files.php',p/'private_rental_files.php')
  shutil.copy(ROOT/'server/admin_auth.php',p/'admin_auth.php')
@@ -50,6 +50,20 @@ with tempfile.TemporaryDirectory() as td:
   public = call()['site_products']
   assert any(item.get('name')=='Katalog testowy' for item in public)
   assert any(item.get('name')=='Katalog testowy' for item in json.loads((p/'data.json').read_text()))
+  offer=next(item for item in public if item['name']=='Katalog testowy')
+  assert call()['booking_options_editor'] and not call(role='assistant')['booking_options_editor']
+  revision=offer['booking_options_revision']
+  option={'label':'Odkurzacz przemysłowy', 'mode':'bundle', 'amount':'105,50', 'vacuum':True}
+  updated=dict(product,product_id=offer['id'],booking_options_revision=revision,booking_options=[option])
+  assert not call(updated,role='assistant')['results'][0]['ok']
+  assert call(updated)['results'][0]['ok']
+  current=next(item for item in call()['site_products'] if item['id']==offer['id'])
+  assert current['booking_options'][0]['amount']==105.5 and current['booking_options'][0]['vacuum']
+  assert not call(updated)['results'][0]['ok']
+  assert call(dict(product,product_id=offer['id'],price='85'))['results'][0]['ok']
+  assert next(item for item in call()['site_products'] if item['id']==offer['id'])['booking_options']==current['booking_options']
+  create=dict(product,name='Nowy sprzęt z dodatkiem',booking_options_revision=revision,booking_options=[option])
+  assert call(create)['results'][0]['ok']
   assert json.loads((p/'protocols.json').read_text())==[]
   # Gallery editing must accept only original filenames and preserve shared files.
   uploads=p/'uploads';uploads.mkdir(exist_ok=True)

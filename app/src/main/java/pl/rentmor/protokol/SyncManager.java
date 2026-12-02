@@ -189,9 +189,19 @@ public class SyncManager {
         JSONArray pending=store.queued();
         IOException rejected=null;
         if(pending.length()>0){
-            boolean multi=false;for(int i=0;i<pending.length();i++)if(RentalItems.hasExtras(pending.optJSONObject(i)))multi=true;
-            if(multi&&!request("GET",null).optBoolean("multi_equipment_reservations"))
-                throw new IOException("Serwer nie obsługuje jeszcze rezerwacji wielu sprzętów. Zapis pozostaje w telefonie.");
+            boolean multi=false,bookingOptions=false;
+            for(int i=0;i<pending.length();i++){
+                JSONObject op=pending.optJSONObject(i);
+                multi|=RentalItems.hasExtras(op);
+                bookingOptions|=op!=null&&op.has("booking_options");
+            }
+            if(multi||bookingOptions){
+                JSONObject capabilities=request("GET",null);
+                if(multi&&!capabilities.optBoolean("multi_equipment_reservations"))
+                    throw new IOException("Serwer nie obsługuje jeszcze rezerwacji wielu sprzętów. Zapis pozostaje w telefonie.");
+                if(bookingOptions&&!capabilities.optBoolean("booking_options_editor"))
+                    throw new IOException("Serwer nie obsługuje jeszcze dodatków do oferty. Zapis pozostaje w telefonie.");
+            }
             JSONObject body=new JSONObject(); JSONArray ops=new JSONArray();
             for(int i=0;i<pending.length();i++) ops.put(pending.getJSONObject(i));
             body.put("operations",ops);
