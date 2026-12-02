@@ -15,7 +15,7 @@ try{
     $locks[]=rm_booking_lock($dir.'/handover.lock');
     $locks[]=rm_booking_lock(rm_rental_file('reservations.json').'.lock');
     $assetLock=rm_lock_assets();if(!$assetLock)throw new RuntimeException('Brak dostępu do egzemplarzy.');$locks[]=$assetLock;
-    $schedule=rm_booking_schedule_read($dir);$items=rm_booking_list(rm_rental_file('reservations.json'));$assets=rm_read_assets();$catalogue=rm_ai_catalogue(__DIR__.'/data.json');
+    $schedule=rm_booking_schedule_read($dir);$items=rm_booking_list(rm_rental_file('reservations.json'));$assets=rm_read_assets();$catalogue=rm_ai_catalogue(__DIR__.'/data.json',true);
     // Release snapshot locks before computing a month's slots.
     foreach(array_reverse($locks) as $lock){flock($lock,LOCK_UN);fclose($lock);}$locks=[];
     rm_calendar_reply(200,rm_calendar_month($_GET,$schedule,$catalogue,$items,$assets));

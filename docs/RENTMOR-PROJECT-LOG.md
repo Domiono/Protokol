@@ -1,3 +1,11 @@
+# 02.12.2026 — dodatki w publicznym formularzu rezerwacji
+
+Formularz Mortii udostępnia wybór dodatków na podstawie identyfikatora aktualnej oferty. Klient może wysłać zgłoszenie bruzdownicy Stalco z odkurzaczem przemysłowym za 100 zł/dobę. Dodano też opcje z opublikowanego katalogu dla żyrafy Stanley, szlifierek, ukośnicy, myjki i Puzzi. Podsumowanie przelicza stawkę i koszt dodatków kupowanych na sztuki.
+
+Kalendarz i zapis zgłoszenia używają tej samej puli egzemplarzy oraz bufora 90 minut, gdy wybrano odkurzacz. Zestaw Stanley trafia do istniejącej ścieżki zestawu. W pozostałych ofertach wybrane opcje i stawka trafiają do podsumowania zgłoszenia w panelu i Androidzie. Przypisanie dodatkowego egzemplarza do potwierdzonej rezerwacji wykonuje obsługa przez istniejący edytor wielopozycyjny. Dostępność osprzętu i materiałów bez własnych egzemplarzy potwierdza obsługa.
+
+Lokalnie zaliczono składnię PHP i JS, testy kalendarza, reguł najmu, dodatków, wiedzy katalogowej i formularza DOM, w tym brak wolnego odkurzacza, ponowną kontrolę przed zapisem i zgodność ze starszymi zgłoszeniami. Android 1.7.39 (54). Numer PR, workflow publikacji, publiczna weryfikacja i synchronizacja prywatnych dokumentów do potwierdzenia.
+
 # 01.12.2026 — agent RentMor: synchronizacja PR #106 z main, BEZ WDROŻENIA
 
 Aktualizacja gałęzi dokumentacyjnej PR #106 po dziewięciu commitach main, w tym PR #169 i publikacji canonical dla `zasady.php`. Zachowano wszystkie nowsze wpisy oraz wcześniej naprawioną instrukcję statystyk. Zmiany wyłącznie w `AGENTS.md` i dokumentacji agenta; bez zmian wykonywalnego kodu, serwera, APK, cen czy danych klientów. Testy lokalne PHP/Android nieuruchamiane (dokumentacja). Wynik CI dla nowego commitu należy sprawdzić przed zatwierdzeniem PR. PR pozostaje draft, agent nie scala i nie wdraża.

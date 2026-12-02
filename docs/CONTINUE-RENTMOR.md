@@ -1,3 +1,9 @@
+# 02.12.2026 — publiczny wybór dodatków do rezerwacji
+
+Zmiana w kodzie formularza Mortii, API i wspólnym kalendarzu. Bruzdownica z odkurzaczem kosztuje 100 zł/dobę. Wybór opcji trafia do zgłoszenia w panelu i aplikacji. Kalendarz i zapis sprawdzają oba urządzenia. Potwierdzając zgłoszenie dla ofert bez osobnego zestawu w katalogu, obsługa przypisuje dodatkowy egzemplarz w edytorze wielopozycyjnym. Żyrafa z odkurzaczem wykorzystuje istniejącą ofertę zestawu.
+
+PHP, JS i testy na fikcyjnych danych zaliczone lokalnie. PR, publikacja na RentMor.pl, test publiczny i prywatna synchronizacja obu dzienników do potwierdzenia. Przy publikacji zachować bieżące źródła hostingu, odświeżyć wersję skryptu Mortii w szablonach i sprawdzić formularz w trybie mobilnym bez wysyłania zgłoszenia na produkcję.
+
 # 01.12.2026 — odświeżenie PR #106 do aktualnego main, BEZ WDROŻENIA
 
 Po scaleniu i publikacji PR #169 (canonical strony zasad wynajmu) zsynchronizowano dokumentację agenta z aktualnym main. Zachowano wszystkie wpisy projektu i instrukcje statystyk; zmiana dotyczy wyłącznie dokumentacji agenta. PR #106 nadal jest draft i wymaga decyzji właściciela. Nowe kontrole GitHub Actions: do weryfikacji po aktualizacji gałęzi. Nie zmieniano produkcji, APK ani danych klientów.

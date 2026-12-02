@@ -7,6 +7,7 @@ if(!in_array($_SERVER['REQUEST_METHOD']??'',['GET','POST'],true))rm_mortii_reply
 if(($_SERVER['HTTP_SEC_FETCH_SITE']??'')==='cross-site')rm_mortii_reply(403,['error'=>'Otwórz formularz na stronie RentMor.']);
 if(isset($_SERVER['HTTP_ORIGIN'])&&!in_array($_SERVER['HTTP_ORIGIN'],['https://rentmor.pl','https://www.rentmor.pl'],true))rm_mortii_reply(403,['error'=>'Nieprawidłowe pochodzenie.']);
 require_once __DIR__.'/ai_chat_service.php';require_once __DIR__.'/mortii_service.php';require_once __DIR__.'/ai_app_knowledge.php';
+require_once __DIR__.'/booking_options.php';
 // Separate named session: never open or mutate an administrator session.
 session_name('rm_mortii');ini_set('session.use_strict_mode','1');session_set_cookie_params(['lifetime'=>0,'path'=>'/','secure'=>true,'httponly'=>true,'samesite'=>'Lax']);session_start();
 $locks=[];
@@ -16,10 +17,11 @@ try{
     if(($_SERVER['REQUEST_METHOD']??'')==='GET'){
         rm_mortii_limit($dir,$ip,'bootstrap');
         $_SESSION['csrf']??=bin2hex(random_bytes(32));$_SESSION['opened']??=time();
-        $schedule=rm_booking_schedule_read($dir);$cat=rm_ai_catalogue(__DIR__.'/data.json');
+        $schedule=rm_booking_schedule_read($dir);$cat=rm_ai_catalogue(__DIR__.'/data.json',true);
         try{rm_mortii_pickup_address($dir);$bookingEnabled=true;}catch(Throwable $e){$bookingEnabled=false;}
         rm_mortii_reply(200,['csrf'=>$_SESSION['csrf'],'request_id'=>bin2hex(random_bytes(16)),'history'=>$_SESSION['history']??[],
-            'booking_enabled'=>$bookingEnabled,'weekly'=>$schedule['weekly'],'dates'=>$schedule['dates'],'products'=>array_map(fn($p)=>['name'=>$p['name'],'rate'=>$p['price_pln_per_day'],'deposit'=>$p['deposit_pln']],$cat['products'])]);
+            'booking_enabled'=>$bookingEnabled,'weekly'=>$schedule['weekly'],'dates'=>$schedule['dates'],
+            'products'=>array_map(fn($p)=>rm_booking_public_product($p,$cat),$cat['products'])]);
     }
     if((int)($_SERVER['CONTENT_LENGTH']??0)>12000)rm_mortii_reply(413,['error'=>'Za dużo danych.']);
     $raw=(string)file_get_contents('php://input',false,null,0,12001);if(strlen($raw)>12000)rm_mortii_reply(413,['error'=>'Za dużo danych.']);
@@ -48,7 +50,12 @@ try{
         rm_mortii_pickup_address($dir);
         $locks[]=rm_booking_lock($dir.'/handover.lock');$locks[]=rm_booking_lock($dir.'/mortii-requests.lock');
         $locks[]=rm_booking_lock(rm_rental_file('reservations.json').'.lock');$al=rm_lock_assets();if(!$al)throw new RuntimeException('Brak blokady.');$locks[]=$al;
-        $out=rm_mortii_request($dir,$in,$id,rm_booking_schedule_read($dir),rm_ai_catalogue(__DIR__.'/data.json'),rm_booking_list(rm_rental_file('reservations.json')),rm_read_assets());
+        $catalogue=rm_ai_catalogue(__DIR__.'/data.json',true);
+        $items=rm_booking_list(rm_rental_file('reservations.json'));
+        $assets=rm_read_assets();
+        $in=rm_booking_apply_request_options($in,$catalogue,$items,$assets);
+        foreach($catalogue['products'] as &$product)unset($product['id']);unset($product);
+        $out=rm_mortii_request($dir,$in,$id,rm_booking_schedule_read($dir),$catalogue,$items,$assets);
         require_once __DIR__.'/push_bridge.php';
         rm_push_notify_new_message('mortii_'.$id);
     }else throw new InvalidArgumentException('Nieprawidłowa operacja.');
