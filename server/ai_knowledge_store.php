@@ -22,7 +22,10 @@ function rm_ai_catalogue(string $file, bool $includeIds = false): array {
         if(!is_finite($price)||!is_finite($deposit)||$price<0||$deposit<0)throw new RuntimeException('Nieprawidłowa cena katalogu.');
         $product=['name'=>rm_ai_knowledge_text($p['name'],300),'price_pln_per_day'=>$price,'deposit_pln'=>$deposit,
             'description'=>rm_ai_knowledge_text(is_string($p['desc']??null)?$p['desc']:'',6000)];
-        if ($includeIds && is_string($p['id']??null)) $product['id'] = $p['id'];
+        if ($includeIds) {
+            if (is_string($p['id']??null)) $product['id'] = $p['id'];
+            if (is_array($p['booking_options']??null)) $product['booking_options'] = $p['booking_options'];
+        }
         $out[] = $product;
     }
     return ['products'=>$out,'sha256'=>hash('sha256',(string)$raw)];

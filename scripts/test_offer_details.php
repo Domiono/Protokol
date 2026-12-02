@@ -45,7 +45,7 @@ $msw = rentmor_offer_details(['id'=>'future-msw-id','name'=>'Szlifierka do beton
 ensure(str_contains($msw,'MSW-FG-250'), 'MSW detail title missing');
 ensure(str_contains($msw,'40 zł za każde rozpoczęte 0,5 mm'), 'MSW wear billing rule missing');
 ensure(str_contains($msw,'80 zł'), 'MSW second wear increment example missing');
-ensure(str_contains($msw,'30 zł za dobę'), 'MSW optional vacuum rate missing');
+ensure(str_contains($msw,'Odkurzacz możesz zaznaczyć w formularzu rezerwacji'), 'MSW configurable vacuum guidance missing');
 ensure(str_contains($msw,'62 kg'), 'MSW transport weight missing');
 ensure(substr_count($msw,'/odkurzacz-przemyslowy-bosch-gas-25-l-sfc-metabo-asr-25l-sc/') === 1, 'MSW vacuum link missing or duplicated');
 ensure(substr_count($msw,'/szlifierka-katowa-125mm-dewalt-dwe4357-szlifierka-do-betonu/') === 1, 'MSW angle grinder link missing or duplicated');

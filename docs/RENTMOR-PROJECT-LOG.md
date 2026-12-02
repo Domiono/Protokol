@@ -1,3 +1,9 @@
+# 02.12.2026 — edycja dodatków w ofercie WWW i Android
+
+W formularzu „Dodaj sprzęt” i „Edytuj” dodano sekcję „Dodatki do rezerwacji” z ceną całego zestawu za dobę, dopłatą za dobę, ceną za sztukę i rozliczeniem do ustalenia. Można wskazać sprawdzanie puli odkurzaczy przemysłowych, dodać albo usunąć opcję. Dotychczasowe opcje wypełniają się z zachowaniem stawek, a zestaw żyrafy korzysta z ceny swojej odrębnej oferty. Zapis katalogu zasila publiczną listę dodatków, formularz, kalendarz i podsumowanie zgłoszenia. Przy zapisie znanych ofert usuwane są dawne ręcznie wpisane równoważne linie cenowe.
+
+Edycję ograniczono do administratora. Rewizja dodatków chroni przed starszym zapisem, starsze wersje aplikacji zachowują ustawienia, a Android odtwarza wybór w kopii roboczej. Testy lokalne PHP, HTTP na fikcyjnych danych i JavaScript zaliczone. Android 1.7.40 (55). PR, wynik Android CI, podpisany APK, publikacja na RentMor.pl i synchronizacja prywatnych kopii do potwierdzenia.
+
 # 02.12.2026 — opublikowano dodatki w publicznym formularzu rezerwacji
 
 Formularz Mortii udostępnia wybór dodatków na podstawie identyfikatora aktualnej oferty. Klient może wysłać zgłoszenie bruzdownicy Stalco z odkurzaczem przemysłowym za 100 zł/dobę. Dodano też opcje z opublikowanego katalogu dla żyrafy Stanley, szlifierek, ukośnicy, myjki i Puzzi. Podsumowanie przelicza stawkę i koszt dodatków kupowanych na sztuki.
