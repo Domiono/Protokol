@@ -1,3 +1,7 @@
+# 02.12.2026 — układ ceny na kartach sprzętu, bez wdrożenia
+
+Poprawka CSS trzyma stawkę i kaucję w osobnych pojedynczych wierszach w widoku komputerowym. Chromium na kopii publicznej oferty Bosch GWS 2200: błąd potwierdzony przy 980 px, poprawka sprawdzona przy 768, 980, 1280, 390 i 320 px. Gałąź `codex/offer-price-desktop-20261202`; CI i publikacja do potwierdzenia. Po zatwierdzeniu publikować tylko właściwy CSS po porównaniu wersji hostingu i zweryfikować ofertę publiczną. Bez zmian cen, formularza, APK lub prywatnych kopii.
+
 # 02.12.2026 — opublikowano publiczny wybór dodatków do rezerwacji
 
 Zmiana w kodzie formularza Mortii, API i wspólnym kalendarzu. Bruzdownica z odkurzaczem kosztuje 100 zł/dobę. Wybór opcji trafia do zgłoszenia w panelu i aplikacji. Kalendarz i zapis sprawdzają oba urządzenia. Potwierdzając zgłoszenie dla ofert bez osobnego zestawu w katalogu, obsługa przypisuje dodatkowy egzemplarz w edytorze wielopozycyjnym. Żyrafa z odkurzaczem wykorzystuje istniejącą ofertę zestawu.
