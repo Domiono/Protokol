@@ -1,4 +1,4 @@
-name: Publish tested public booking options
+name: Synchronize private booking project notes
 on:
   push:
     branches: [release/public-booking-options-pr170]
@@ -9,32 +9,23 @@ concurrency:
   group: rentmor-hosting-publish
   cancel-in-progress: false
 jobs:
-  publish:
+  sync:
     if: github.repository == 'Domiono/Protokol' && github.ref == 'refs/heads/release/public-booking-options-pr170'
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          fetch-depth: 3
           persist-credentials: false
-      - name: Verify the tested parent and public safety policy
+      - name: Verify the two project notes match the published revision
         run: |
-          test "$(git rev-parse HEAD^)" = ba893ed7fc1f2634e581c60498cc4f4e2fbbf5e1
+          test "$(git hash-object docs/CONTINUE-RENTMOR.md)" = df4a55ed254e9249732ee8e45f8750868d25668c
+          test "$(git hash-object docs/RENTMOR-PROJECT-LOG.md)" = 7fc240fd7878ebb51446a4ae8961f6f345c244b0
           python3 scripts/assert_github_test_only.py
-      - name: Recheck booking behavior on synthetic data
-        run: |
-          php -l server/mortii_api.php
-          php -l server/booking_calendar.php
-          php scripts/test_booking_calendar.php
-          php scripts/test_multi_equipment_calendar.php
-          php scripts/test_rental_rules.php
-          node --check server/mortii.js
-          node scripts/test_booking_calendar_dom.cjs
       - name: Install hosting transport
         run: python3 -m pip install paramiko==3.5.1
-      - name: Apply the tested patch with private backup and verify public GETs
-        run: python3 deployment/booking-calendar/publish_booking_options.py
+      - name: Back up, synchronize and verify the private copies
+        run: python3 deployment/progress-sync/sync.py
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}

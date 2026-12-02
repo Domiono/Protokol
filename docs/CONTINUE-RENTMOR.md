@@ -1,8 +1,8 @@
-# 02.12.2026 — publiczny wybór dodatków do rezerwacji
+# 02.12.2026 — opublikowano publiczny wybór dodatków do rezerwacji
 
 Zmiana w kodzie formularza Mortii, API i wspólnym kalendarzu. Bruzdownica z odkurzaczem kosztuje 100 zł/dobę. Wybór opcji trafia do zgłoszenia w panelu i aplikacji. Kalendarz i zapis sprawdzają oba urządzenia. Potwierdzając zgłoszenie dla ofert bez osobnego zestawu w katalogu, obsługa przypisuje dodatkowy egzemplarz w edytorze wielopozycyjnym. Żyrafa z odkurzaczem wykorzystuje istniejącą ofertę zestawu.
 
-PHP, JS i testy na fikcyjnych danych zaliczone lokalnie. PR, publikacja na RentMor.pl, test publiczny i prywatna synchronizacja obu dzienników do potwierdzenia. Przy publikacji zachować bieżące źródła hostingu, odświeżyć wersję skryptu Mortii w szablonach i sprawdzić formularz w trybie mobilnym bez wysyłania zgłoszenia na produkcję.
+[PR #170](https://github.com/Domiono/Protokol/pull/170). Lokalnie i w GitHub Actions zaliczono testy formularza, kalendarza, reguł najmu i zgodności ze starszymi zgłoszeniami. [Wdrożenie #46961143370](https://github.com/Domiono/Protokol/actions/runs/46961143370) potwierdziło prywatną kopię kodu, odczyt zwrotny i publiczną wersję `mortii.js?v=9`. W publicznym formularzu przetestowano zaznaczenie odkurzacza, zmianę ceny na 100 zł/dobę i kalendarz. Prywatne kopie postępów kopiuje oddzielny przebieg z zachowaniem wcześniejszych plików.
 
 # 01.12.2026 — odświeżenie PR #106 do aktualnego main, BEZ WDROŻENIA
 
