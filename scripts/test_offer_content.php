@@ -74,6 +74,10 @@ check(!str_contains($clean, '100 zł') && !str_contains($clean, '25 zł') && str
     'Remove recognised legacy amounts without removing description');
 check(rm_booking_remove_legacy_price_text(['id'=>'other'], $description) === $description,
     'Leave custom descriptions alone');
+$washer = "Cena 160 zł / doba\r\n\r\n&gt; Z zestawem do mycia kostki - przystawka T-racer 30cm. \r\n\r\n- Cena 210 zł / doba";
+$cleanWasher = rm_booking_remove_legacy_price_text(['id'=>'6939555d972d7'], $washer);
+check(str_contains($cleanWasher, '160 zł') && !str_contains($cleanWasher, '210 zł') && str_contains($cleanWasher, 'T-racer 30cm'),
+    'Only remove the legacy T-Racer price after the accessory heading and blank line');
 $linkedProduct = ['id'=>'69384693e2cb9'];
 $linked = rm_save_booking_options($linkedProduct, rm_booking_option_editor($linkedProduct));
 $warehouse = ['products'=>[['id'=>'69385df56774a','name'=>'Zestaw żyrafa z odkurzaczem','price_pln_per_day'=>105,'deposit_pln'=>300]]];
