@@ -9,7 +9,7 @@ import uuid
 
 import paramiko
 from preflight import PINS
-from publish import public, put, read
+from publish import apply_transaction, public, put, read
 
 ROOT = Path(__file__).resolve().parents[2]
 TARGET = "public_html/seo-structure.css"
@@ -57,28 +57,9 @@ def deploy(sftp, expected):
     put(sftp, backup, old, 0o600)
     if stat.S_IMODE(sftp.lstat(backup).st_mode) != 0o600:
         raise RuntimeError("Backup file is not private")
-    temp = folder + "/replacement.css"
-    try:
-        put(sftp, temp, expected, mode)
-        if read(sftp, TARGET) != old:
-            raise RuntimeError("Concurrent source change")
-        sftp.posix_rename(temp, TARGET)
-        try:
-            verify(sftp, expected, mode)
-        except Exception:
-            if read(sftp, TARGET) != expected:
-                raise RuntimeError("Concurrent modification prevents rollback") from None
-            put(sftp, temp, read(sftp, backup), mode)
-            sftp.posix_rename(temp, TARGET)
-            if read(sftp, TARGET) != old:
-                raise RuntimeError("Rollback readback mismatch") from None
-            print("OFFER_PRICE_ORIGINAL_CSS_RESTORED")
-            raise
-    finally:
-        try:
-            sftp.remove(temp)
-        except FileNotFoundError:
-            pass
+    print("OFFER_PRICE_BACKUP_VERIFIED")
+    apply_transaction(sftp, [(TARGET, old, expected, mode)], [],
+                      lambda: verify(sftp, expected, mode))
 
 def main():
     expected = (ROOT / "server" / "seo-structure.css").read_bytes()
