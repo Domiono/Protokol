@@ -1,0 +1,32 @@
+name: Publish tested RentMor offer price layout
+on:
+  push:
+    branches: [release/offer-price-pr171]
+    paths: [.github/workflows/booking-deploy.yml]
+permissions:
+  contents: read
+concurrency:
+  group: rentmor-hosting-publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'Domiono/Protokol' && github.ref == 'refs/heads/release/offer-price-pr171'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify tested parent and public safety policy
+        run: |
+          test "$(git rev-parse HEAD^)" = cdf9b306743552ba7b8bcf712c55fa50afbcca38
+          python3 scripts/assert_github_test_only.py
+      - name: Install pinned hosting transport
+        run: python3 -m pip install paramiko==3.5.1
+      - name: Publish only the tested CSS and verify the live offer
+        run: python3 deployment/offer-editor/publish_offer_price.py
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
