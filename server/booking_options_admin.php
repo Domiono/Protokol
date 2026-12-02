@@ -107,7 +107,7 @@ function rm_booking_remove_legacy_price_text(array $product, string $text): stri
         $text = preg_replace("~(Możliwość dokupienia papieru ściernego)\h*[:–-]\h*$price\h*/\h*szt\.?\h*(\(gr[^)]+\))~iu", '$1 $2', $text) ?? $text;
     }
     if (($product['id'] ?? '') === '6939555d972d7') {
-        $text = preg_replace("~(Z zestawem do mycia kostki\h*[-–]\h*przystawka T-racer 30cm\.?\h*\r?\n)\h*- Cena\h+$price\h*/\h*doba\.?\h*~iu", '$1', $text) ?? $text;
+        $text = preg_replace("~(Z zestawem do mycia kostki\h*[-–]\h*przystawka T-racer 30cm\.?\h*\r?\n)(?:\h*\r?\n)*\h*- Cena\h+$price\h*/\h*doba\.?\h*~iu", '$1', $text) ?? $text;
     }
     return trim($text);
 }
