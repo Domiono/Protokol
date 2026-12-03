@@ -71,8 +71,8 @@ def call(transport, mode, token, sha=''):
         c.close()
 
 
-def main():
-    before = prices()
+def fresh(mode, token, sha=''):
+    print("Starting hosting step:", mode, flush=True)
     transport = paramiko.Transport((os.environ['FTP_SERVER'], 22222))
     try:
         transport.start_client(timeout=25)
@@ -81,32 +81,38 @@ def main():
         if pin not in PINS:
             raise RuntimeError('Hosting key pin mismatch')
         transport.auth_password(os.environ['FTP_USERNAME'], os.environ['FTP_PASSWORD'], fallback=False)
-        token = uuid.uuid4().hex
-        preview = call(transport, 'preview', token)
-        m = re.fullmatch(r'COPY_PREVIEW ([0-9a-f]{64}) ([0-9a-f]{64})', preview)
-        if not m:
-            raise RuntimeError('Invalid preview receipt')
-        old, new = m.groups()
-        if old != new and call(transport, 'apply', token, old) != f'COPY_APPLY_OK {new}':
-            raise RuntimeError('Missing apply receipt')
-        try:
-            for attempt in range(3):
-                try:
-                    check_page()
-                    if prices() != before:
-                        raise RuntimeError('Public product data changed')
-                    break
-                except (RuntimeError, OSError):
-                    if attempt == 2:
-                        raise
-                    time.sleep(2)
-        except Exception:
-            if old != new:
-                print(call(transport, 'rollback', token, new))
-            raise
-        print('COPY_LIVE_AND_UNCHANGED_FORM_PRICES_VERIFIED')
+        result = call(transport, mode, token, sha)
+        print("Finished hosting step:", mode, flush=True)
+        return result
     finally:
         transport.close()
+
+def main():
+    before = prices()
+    token = uuid.uuid4().hex
+    preview = fresh('preview', token)
+    m = re.fullmatch(r'COPY_PREVIEW ([0-9a-f]{64}) ([0-9a-f]{64})', preview)
+    if not m:
+        raise RuntimeError('Invalid preview receipt')
+    old, new = m.groups()
+    if old != new and fresh('apply', token, old) != f'COPY_APPLY_OK {new}':
+        raise RuntimeError('Missing apply receipt')
+    try:
+        for attempt in range(3):
+            try:
+                check_page()
+                if prices() != before:
+                    raise RuntimeError('Public product data changed')
+                break
+            except (RuntimeError, OSError):
+                if attempt == 2:
+                    raise
+                time.sleep(2)
+    except Exception:
+        if old != new:
+            print(fresh('rollback', token, new))
+        raise
+    print('COPY_LIVE_AND_UNCHANGED_FORM_PRICES_VERIFIED')
 
 if __name__ == '__main__':
     try:
