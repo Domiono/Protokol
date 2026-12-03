@@ -1,6 +1,6 @@
-# 03.12.2026 — jedna stawka dodatków w ofercie szlifierki MSW-FG-250
+# 03.12.2026 — jedna stawka dodatków w ofercie szlifierki MSW-FG-250, OPUBLIKOWANE
 
-Migracja treści publicznego katalogu zastępuje powtórzone kwoty odkurzacza i tarczy do subitu w opisie, podsumowaniu i FAQ odsyłaczami do dodatków. Zachowuje 50 zł za każde rozpoczęte 0,5 mm zużycia tarczy do betonu w jednym miejscu w opisie. Nie zmienia cen, kaucji, pozycji dodatków, formularza, APK 1.7.40 (55) ani rezerwacji. Publikacja wymaga testów na fikcyjnym katalogu, blokady edytora, prywatnej kopii, odczytu zwrotnego i potwierdzenia niezmienionych danych formularza. Wynik i numer PR do potwierdzenia.
+Usunięto powtórzone kwoty odkurzacza i tarczy do subitu z opisu, notatki cenowej i FAQ. Aktualne dopłaty są w sekcji dodatków i formularzu; stawka 50 zł za każde rozpoczęte 0,5 mm zużycia tarczy do betonu pozostaje w opisie. Bez zmiany cen, kaucji, opcji, rezerwacji i APK 1.7.40 (55). [PR #173](https://github.com/Domiono/Protokol/pull/173). [Publikacja #47111982786](https://github.com/Domiono/Protokol/actions/runs/47111982786) potwierdziła test syntetycznego katalogu, blokadę zapisu, prywatną kopię źródła, odczyt zwrotny, publiczną treść i niezmienione dane formularza. Prywatne kopie samych dzienników nie były aktualizowane.
 
 # 02.12.2026 — edycja dodatków w ofercie WWW i Android
 
