@@ -1,3 +1,7 @@
+# 03.12.2026 — jedna stawka dodatków w ofercie szlifierki MSW-FG-250, OPUBLIKOWANE
+
+Usunięto powtórzone kwoty odkurzacza i tarczy do subitu z opisu, notatki cenowej i FAQ. Aktualne dopłaty są w sekcji dodatków i formularzu; stawka 50 zł za każde rozpoczęte 0,5 mm zużycia tarczy do betonu pozostaje w opisie. Bez zmiany cen, kaucji, opcji, rezerwacji i APK 1.7.40 (55). [PR #173](https://github.com/Domiono/Protokol/pull/173). [Publikacja #47111982786](https://github.com/Domiono/Protokol/actions/runs/47111982786) potwierdziła test syntetycznego katalogu, blokadę zapisu, prywatną kopię źródła, odczyt zwrotny, publiczną treść i niezmienione dane formularza. Prywatne kopie samych dzienników nie były aktualizowane.
+
 # 02.12.2026 — ustawianie cen dodatków przy dodawaniu i edycji sprzętu
 
 Sekcja „Dodatki do rezerwacji” w edycji WWW i Androida zapisuje opcje w tym samym katalogu, z którego korzystają strona, kalendarz i zgłoszenie. Istniejące opcje mają dotychczasowe stawki. Edycja starszym klientem zachowuje dodatki. Testy PHP, HTTP, JS i Android zaliczone. [PR #172](https://github.com/Domiono/Protokol/pull/172). [Wdrożenie #46965100069](https://github.com/Domiono/Protokol/actions/runs/46965100069) zweryfikowało publiczną cenę zestawu, odczyt kodu oraz podpis i publiczne bajty [APK 1.7.40 (55)](https://rentmor.pl/download-app.php?release=55). Ścieżka w aplikacji: edycja sprzętu → Warunki wynajmu → Dodatki do rezerwacji. Test usuwania dawnej stawki T-Racera i prywatne kopie postępów są sprawdzane w końcowym przebiegu.
