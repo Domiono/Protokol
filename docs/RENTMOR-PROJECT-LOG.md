@@ -1,3 +1,7 @@
+# 03.12.2026 — jedna stawka dodatków w ofercie szlifierki MSW-FG-250
+
+Migracja treści publicznego katalogu zastępuje powtórzone kwoty odkurzacza i tarczy do subitu w opisie, podsumowaniu i FAQ odsyłaczami do dodatków. Zachowuje 50 zł za każde rozpoczęte 0,5 mm zużycia tarczy do betonu w jednym miejscu w opisie. Nie zmienia cen, kaucji, pozycji dodatków, formularza, APK 1.7.40 (55) ani rezerwacji. Publikacja wymaga testów na fikcyjnym katalogu, blokady edytora, prywatnej kopii, odczytu zwrotnego i potwierdzenia niezmienionych danych formularza. Wynik i numer PR do potwierdzenia.
+
 # 02.12.2026 — edycja dodatków w ofercie WWW i Android
 
 W formularzu „Dodaj sprzęt” i „Edytuj” dodano sekcję „Dodatki do rezerwacji” z ceną całego zestawu za dobę, dopłatą za dobę, ceną za sztukę i rozliczeniem do ustalenia. Można wskazać sprawdzanie puli odkurzaczy przemysłowych, dodać albo usunąć opcję. Dotychczasowe opcje wypełniają się z zachowaniem stawek, a zestaw żyrafy korzysta z ceny swojej odrębnej oferty. Zapis katalogu zasila publiczną listę dodatków, formularz, kalendarz i podsumowanie zgłoszenia. Przy zapisie znanych ofert usuwane są dawne ręcznie wpisane równoważne linie cenowe.
