@@ -16,6 +16,7 @@ import android.database.*;
 import org.json.*;
 import java.io.*;
 import java.text.*;
+import java.time.YearMonth;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 import android.util.Base64;
@@ -1731,12 +1732,70 @@ public class MainActivity extends Activity {
         addButton("← WRÓĆ DO MENU",()->showHome());
     }
 
+    private final AtomicBoolean exportingRentalStatistics = new AtomicBoolean();
+
     private void reservationStatsPage() {
         if(!isAdmin()){toast("Statystyki finansowe są dostępne tylko dla administratora.");showHome();return;}
         protocolPage("Finanse RentMor","Przychody, koszty i wyniki Twojej wypożyczalni");
-        root.addView(new FinanceDashboard(this,store.allReservations(),store.allExpenses(),()->equipmentProfitabilityPage(),()->expensePage()).view());
+        JSONArray rentals, expenses;
+        synchronized (store) {
+            rentals = store.allReservations();
+            expenses = store.allExpenses();
+        }
+        root.addView(new FinanceDashboard(this, rentals, expenses, this::equipmentProfitabilityPage,
+                this::expensePage, () -> showRentalReportPeriod(rentals, expenses)).view());
         addButton("WRÓĆ DO MENU",()->showHome());
     }
+
+    private void showRentalReportPeriod(JSONArray rentals, JSONArray expenses) {
+        if (!isAdmin()) return;
+        if (exportingRentalStatistics.get()) {
+            toast("Raport PDF jest w trakcie zapisywania.");
+            return;
+        }
+        YearMonth current = YearMonth.now();
+        RentalReportPeriodDialog.show(this, RentalStatisticsReport.years(rentals, expenses, current),
+                current, selected -> exportRentalStatistics(rentals, expenses, selected));
+    }
+
+    private void exportRentalStatistics(JSONArray rentals, JSONArray expenses, List<YearMonth> months) {
+        if (!isAdmin() || !exportingRentalStatistics.compareAndSet(false, true)) return;
+        toast("Tworzę raport PDF…");
+        new Thread(() -> {
+            try {
+                if (!isAdmin()) return;
+                JSONArray equipment, assets;
+                synchronized (store) {
+                    equipment = store.equipment();
+                    assets = store.assets();
+                }
+                RentalStatisticsReport report = RentalStatisticsReport.calculate(
+                        rentals, expenses, equipment, assets, months);
+                Uri saved = RentalStatisticsPdf.save(getContentResolver(), report, this::isAdmin);
+                runOnUiThread(() -> showSavedRentalStatistics(saved));
+            } catch (Exception e) {
+                if (isAdmin()) toast("Nie udało się zapisać raportu PDF. Spróbuj ponownie.");
+            } finally {
+                exportingRentalStatistics.set(false);
+            }
+        }, "rentmor-rental-statistics-pdf").start();
+    }
+
+    private void showSavedRentalStatistics(Uri file) {
+        if (isFinishing() || isDestroyed() || !isAdmin()) return;
+        new AlertDialog.Builder(this).setTitle("Raport PDF zapisany")
+                .setMessage("Znajdziesz go w folderze Pobrane / RentMor.")
+                .setNegativeButton("Zamknij", null)
+                .setPositiveButton("Udostępnij", (dialog, button) -> {
+                    if (!isAdmin()) return;
+                    Intent share = new Intent(Intent.ACTION_SEND).setType("application/pdf");
+                    share.putExtra(Intent.EXTRA_STREAM, file);
+                    share.setClipData(ClipData.newRawUri("Statystyki najmu RentMor", file));
+                    share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivity(Intent.createChooser(share, "Udostępnij raport PDF"));
+                }).show();
+    }
+
     private void legacyReservationStatsPage() {
         if(!isAdmin()){toast("Statystyki najmu są dostępne tylko dla administratora.");showHome();return;}
         root.removeAllViews(); root.setOrientation(1); root.setPadding(dp(16),dp(16),dp(16),dp(12)); root.setBackgroundColor(0xfff5f6fa);

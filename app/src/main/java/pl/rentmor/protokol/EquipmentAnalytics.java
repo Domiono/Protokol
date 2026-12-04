@@ -51,9 +51,13 @@ public final class EquipmentAnalytics {
     }
     public static String name(JSONObject rental) {
         if(RentalItems.hasExtras(rental)){
-            java.util.ArrayList<String> names=new java.util.ArrayList<>();
-            JSONArray lines=RentalItems.flatten(new JSONArray().put(rental));
-            for(int i=0;i<lines.length();i++)names.add(clean(lines.optJSONObject(i).optString("equipment")));
+            List<String> names=new ArrayList<>();
+            names.add(clean(rental.optString("equipment")));
+            JSONArray extras=rental.optJSONArray("additional_items");
+            for(int i=0;i<extras.length();i++){
+                JSONObject item=extras.optJSONObject(i);
+                names.add(clean(item==null?"":item.optString("equipment")));
+            }
             return String.join(" + ",names);
         }
         String explicit=rental.optString("equipment","").trim();
@@ -64,13 +68,16 @@ public final class EquipmentAnalytics {
         java.util.regex.Matcher old=java.util.regex.Pattern.compile("^\\s*\\d{1,2}\\s+(.+?)\\s+\\d{1,2}\\s*/\\s*.+$").matcher(raw);
         return old.find()?clean(old.group(1)):"Nieprzypisany sprzęt";
     }
-    private static String clean(String name) {
+    static String clean(String name) {
         String s=name.replaceFirst("(?i)\\s+-\\s+wynajem.*$","").replaceFirst("\\s+\\|.*$","").trim();
         return s.isEmpty()?"Nieprzypisany sprzęt":s;
     }
-    private static Model model(Snapshot result, String raw) {
+    static String modelKey(String label) {
+        return label.replaceAll("\\s+"," ").toLowerCase(new Locale("pl","PL"));
+    }
+    static Model model(Snapshot result, String raw) {
         String label=clean(raw);
-        String key=label.replaceAll("\\s+"," ").toLowerCase(new Locale("pl","PL"));
+        String key=modelKey(label);
         Model m=result.models.get(key);
         if(m==null) { m=new Model(label); result.models.put(key,m); }
         return m;
