@@ -2,9 +2,9 @@
 
 Na ekranie **Statystyki najmu** dodano przycisk **Pobierz PDF** dla administratora. Domyślnie zaznacza bieżący miesiąc. Wybór całego roku lub pojedynczych miesięcy z kilku lat tworzy jeden plik w **Pobrane / RentMor** z opcją udostępnienia. PDF zawiera podsumowanie i rozbicie miesięczne, liczbę rozliczeń i dób, przychód, straty, koszty bieżące, zakupy i wynik. Pokazuje koszty bez wskazanego sprzętu, sprzęt z zerową liczbą rozliczeń oraz użycie poszczególnych urządzeń w zestawach. Kwoty wspólnych rezerwacji są wykazane przy zestawie. Dokument zawiera zbiorcze dane i nazwy sprzętu.
 
-Przychód i straty są przypisane według daty rozliczenia, koszty według daty wydatku. Kwoty i liczenie dni korzystają z istniejącej analityki aplikacji. Kompilacja nowych klas z Android SDK 35 i osiem testów JVM na fikcyjnych danych zaliczone. Do CI dodano przypadki wyboru okresu, przełączania roku i widoczności przycisku dla administratora. Weryfikacja zapisu PDF na fizycznym telefonie do potwierdzenia.
+Przychód i straty są przypisane według daty rozliczenia, koszty według daty wydatku. Kwoty i liczenie dni korzystają z istniejącej analityki aplikacji. Kompilacja nowych klas z Android SDK 35 i osiem testów JVM na fikcyjnych danych zaliczone. Zaliczone cztery kontrole GitHuba, w tym [testy operacji najmu](https://github.com/Domiono/Protokol/actions/runs/47290918150) i [testy edytora ofert](https://github.com/Domiono/Protokol/actions/runs/47290918207) z `testDebugUnitTest` i `assembleDebug`. W wynikach potwierdzono wybór niekolejnych miesięcy, łączenie okresów z różnych lat, wyliczenie kosztów, przypisanie kwot zestawów i dostęp administratora. Próba pobrania na emulatorze zatrzymała się na rozruchu systemu. Weryfikacja zapisu PDF na fizycznym telefonie do potwierdzenia.
 
-Status w kodzie gałęzi `codex/rental-finance-pdf-20261204` na bazie Androida 1.7.40 (55). Numer PR, wyniki CI i publikacja do potwierdzenia.
+Status w [szkicu PR #174](https://github.com/Domiono/Protokol/pull/174), commit kodu `767332ee7cac96c078a1c9736393fc581a43c9e8`, baza Android 1.7.40 (55). Wydanie aktualizacji do zatwierdzenia przez właściciela.
 
 # 02.12.2026 — edycja dodatków w ofercie WWW i Android
 
