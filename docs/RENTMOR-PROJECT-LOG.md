@@ -4,7 +4,7 @@ Na ekranie **Statystyki najmu** dodano przycisk **Pobierz PDF** dla administrato
 
 Przychód i straty są przypisane według daty rozliczenia, koszty według daty wydatku. Kwoty i liczenie dni korzystają z istniejącej analityki aplikacji. Kompilacja nowych klas z Android SDK 35 i osiem testów JVM na fikcyjnych danych zaliczone. Zaliczone cztery kontrole GitHuba, w tym [testy operacji najmu](https://github.com/Domiono/Protokol/actions/runs/47290918150) i [testy edytora ofert](https://github.com/Domiono/Protokol/actions/runs/47290918207) z `testDebugUnitTest` i `assembleDebug`. W wynikach potwierdzono wybór niekolejnych miesięcy, łączenie okresów z różnych lat, wyliczenie kosztów, przypisanie kwot zestawów i dostęp administratora. Próba pobrania na emulatorze zatrzymała się na rozruchu systemu. Weryfikacja zapisu PDF na fizycznym telefonie do potwierdzenia.
 
-Status w [szkicu PR #174](https://github.com/Domiono/Protokol/pull/174), commit kodu `767332ee7cac96c078a1c9736393fc581a43c9e8`, baza Android 1.7.40 (55). Wydanie aktualizacji do zatwierdzenia przez właściciela.
+Zmiana w [PR #174](https://github.com/Domiono/Protokol/pull/174), commit kodu `767332ee7cac96c078a1c9736393fc581a43c9e8`. Właściciel zatwierdził wydanie Android 1.7.41 (56) na bazie wersji 1.7.40 (55). Wynik podpisanej kompilacji, publikacji instalatora i odczytu zwrotnego do potwierdzenia.
 
 # 02.12.2026 — edycja dodatków w ofercie WWW i Android
 

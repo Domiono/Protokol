@@ -2,7 +2,7 @@
 
 W gałęzi `codex/rental-finance-pdf-20261204` administrator może wejść w **Statystyki najmu → Pobierz PDF**, wybrać miesiąc, pełny rok lub dowolne miesiące z kilku lat i zapisać jeden plik w **Pobrane / RentMor**. Przycisk **Udostępnij** otwiera systemowy wybór aplikacji. Raport korzysta z lokalnych danych finansowych, podaje przychód, koszty, wynik, najmy i doby według sprzętu oraz zestawów.
 
-Baza aplikacji 1.7.40 (55). [Szkic PR #174](https://github.com/Domiono/Protokol/pull/174), commit kodu `767332ee7cac96c078a1c9736393fc581a43c9e8`. Kompilacja nowych klas i osiem testów obliczeń JVM zaliczone. Cztery kontrole GitHub Actions przeszły, w tym [pełne testy Androida, PHP i kompilacja debug](https://github.com/Domiono/Protokol/actions/runs/47290918150). Pobieranie na fizycznym telefonie i wydanie aktualizacji do potwierdzenia.
+Aktualizacja Android 1.7.41 (56), przygotowana w [PR #174](https://github.com/Domiono/Protokol/pull/174) na bazie wydania 1.7.40 (55). Kompilacja nowych klas i osiem testów obliczeń JVM zaliczone. Cztery kontrole GitHub Actions przeszły, w tym [pełne testy Androida, PHP i kompilacja debug](https://github.com/Domiono/Protokol/actions/runs/47290918150). Właściciel zatwierdził wydanie. Podpisany APK, publikacja oraz pobieranie PDF na fizycznym telefonie do potwierdzenia.
 
 # 02.12.2026 — ustawianie cen dodatków przy dodawaniu i edycji sprzętu
 
