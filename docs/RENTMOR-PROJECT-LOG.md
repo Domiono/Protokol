@@ -1,3 +1,11 @@
+# 04.12.2026 — PDF ze statystykami najmu w Androidzie
+
+Na ekranie **Statystyki najmu** dodano przycisk **Pobierz PDF** dla administratora. Domyślnie zaznacza bieżący miesiąc. Wybór całego roku lub pojedynczych miesięcy z kilku lat tworzy jeden plik w **Pobrane / RentMor** z opcją udostępnienia. PDF zawiera podsumowanie i rozbicie miesięczne, liczbę rozliczeń i dób, przychód, straty, koszty bieżące, zakupy i wynik. Pokazuje koszty bez wskazanego sprzętu, sprzęt z zerową liczbą rozliczeń oraz użycie poszczególnych urządzeń w zestawach. Kwoty wspólnych rezerwacji są wykazane przy zestawie. Dokument zawiera zbiorcze dane i nazwy sprzętu.
+
+Przychód i straty są przypisane według daty rozliczenia, koszty według daty wydatku. Kwoty i liczenie dni korzystają z istniejącej analityki aplikacji. Kompilacja nowych klas z Android SDK 35 i osiem testów JVM na fikcyjnych danych zaliczone. Do CI dodano przypadki wyboru okresu, przełączania roku i widoczności przycisku dla administratora. Weryfikacja zapisu PDF na fizycznym telefonie do potwierdzenia.
+
+Status w kodzie gałęzi `codex/rental-finance-pdf-20261204` na bazie Androida 1.7.40 (55). Numer PR, wyniki CI i publikacja do potwierdzenia.
+
 # 02.12.2026 — edycja dodatków w ofercie WWW i Android
 
 W formularzu „Dodaj sprzęt” i „Edytuj” dodano sekcję „Dodatki do rezerwacji” z ceną całego zestawu za dobę, dopłatą za dobę, ceną za sztukę i rozliczeniem do ustalenia. Można wskazać sprawdzanie puli odkurzaczy przemysłowych, dodać albo usunąć opcję. Dotychczasowe opcje wypełniają się z zachowaniem stawek, a zestaw żyrafy korzysta z ceny swojej odrębnej oferty. Zapis katalogu zasila publiczną listę dodatków, formularz, kalendarz i podsumowanie zgłoszenia. Przy zapisie znanych ofert usuwane są dawne ręcznie wpisane równoważne linie cenowe.
