@@ -20,8 +20,8 @@ jobs:
           persist-credentials: false
       - name: Require precisely the reviewed main and release script
         run: |
-          test "$(git rev-parse HEAD^)" = ac72a97dacf9192d98f5ca26d11e4c1b5386c891
-          test "$(git rev-parse HEAD~4)" = e8df1a4594c6dbd5afaedb7e165cb32771576dbf
+          test "$(git rev-parse HEAD^)" = 6aada3227bbb48be46f8e505f38af54c1a64007d
+          test "$(git rev-parse HEAD~6)" = e8df1a4594c6dbd5afaedb7e165cb32771576dbf
           test "$(git rev-parse e8df1a4594c6dbd5afaedb7e165cb32771576dbf:server/protocol_sync.php)" = 1b228c976c5127683e796b10ba48103c3d752284
       - name: Check public repository security policy and PHP syntax
         run: |
