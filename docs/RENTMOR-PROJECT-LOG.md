@@ -1,4 +1,4 @@
-# 15.12.2026 — R-02: jawny błąd zamiast pominięcia zdjęcia (PR roboczy, bez wdrożenia)
+# 15.12.2026 — R-02: jawny błąd zamiast pominięcia zdjęcia (draft PR #176, bez wdrożenia)
 
 W `server/protocol_sync.php` usunięto ciche pomijanie nieprawidłowych, zbyt dużych lub niemożliwych do zapisania zdjęć oraz nadmiarowych plików. Zapis oferty Androida jest teraz odrzucany z czytelną przyczyną, gdy którekolwiek żądane zdjęcie nie może zostać dołączone. Wcześniej zapisane w ramach tego samego żądania nowe pliki są wtedy usuwane, a katalog, stare zdjęcia i ceny pozostają bez zmian. Brak zdjęć nadal jest dozwolony dla starszych klientów. Nie zmieniono APK ani rzeczywistych danych klientów.
 
