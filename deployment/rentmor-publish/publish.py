@@ -54,6 +54,8 @@ def approved_path(path):
 
 
 def prepare(release_id):
+    if not re.fullmatch(r"[a-z0-9-]{1,72}", release_id):
+        raise ValueError("Unsafe release identifier")
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     if manifest.get("release_id") != release_id:
         raise ValueError("Release ID does not match the reviewed manifest")
@@ -106,9 +108,9 @@ def apply_patch(source, path, patch):
         return file_path.read_bytes()
 
 
-def read_remote(sftp, path):
+def read_remote(sftp, path, *, allow_empty=False):
     info = sftp.lstat(path)
-    if not stat.S_ISREG(info.st_mode) or not 0 < info.st_size <= MAX_BYTES:
+    if not stat.S_ISREG(info.st_mode) or info.st_size > MAX_BYTES or (info.st_size == 0 and not allow_empty):
         raise ValueError("Remote file is missing, linked or outside safe size")
     with sftp.open(path, "rb") as handle:
         data = handle.read(MAX_BYTES + 1)
@@ -228,7 +230,7 @@ def publish(patches, release_id):
         except Exception:
             # Restore only our own writes. Never overwrite an unrelated concurrent edit.
             for remote, old, new in reversed(applied):
-                current = read_remote(sftp, remote)
+                current = read_remote(sftp, remote, allow_empty=True)
                 if current != old:
                     if current != new and not new.startswith(current):
                         raise RuntimeError(
