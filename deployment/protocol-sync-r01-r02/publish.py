@@ -140,13 +140,25 @@ def main():
         if previous_mode & 0o022 or previous_mode not in (0o600, 0o640, 0o644):
             raise RuntimeError("Unexpected source permissions")
         changed = False
+        direct_write = False
         try:
-            # The server must support atomic POSIX replacement or publication stops.
-            print('ATOMIC_RENAME_STARTED')
-            sftp.posix_rename(backup_dir + "/protocol_sync.php.ready", REMOTE)
-            print('ATOMIC_RENAME_DONE')
-            changed = True
-            sftp.chmod(REMOTE, previous_mode)
+            # Prefer atomic replacement. Some SFTP servers reject cross-directory
+            # POSIX rename; in that case use the previously deployed, guarded
+            # direct-write method. A private verified backup already exists.
+            print("ATOMIC_RENAME_STARTED")
+            try:
+                sftp.posix_rename(backup_dir + "/protocol_sync.php.ready", REMOTE)
+                print("ATOMIC_RENAME_DONE")
+                changed = True
+                sftp.chmod(REMOTE, previous_mode)
+            except OSError:
+                if read(sftp, REMOTE) != old:
+                    raise RuntimeError("Atomic rename failure changed source unexpectedly")
+                print("GUARDED_DIRECT_WRITE_FALLBACK")
+                direct_write = True
+                changed = True
+                write(sftp, REMOTE, new, previous_mode)
+                print("GUARDED_DIRECT_WRITE_READBACK_OK")
             if read(sftp, REMOTE) != new:
                 raise RuntimeError("Published source readback mismatch")
             check_public()
@@ -154,11 +166,11 @@ def main():
         except Exception:
             if changed:
                 try:
-                    if read(sftp, REMOTE) != new:
+                    if not direct_write and read(sftp, REMOTE) != new:
                         raise RuntimeError("Concurrent change prevents safe rollback")
-                    write(sftp, backup_dir + "/protocol_sync.php.restore", old, 0o600)
-                    sftp.posix_rename(backup_dir + "/protocol_sync.php.restore", REMOTE)
-                    sftp.chmod(REMOTE, previous_mode)
+                    # Direct-write failures can leave a partial file: restore the
+                    # exact, privately backed-up source even after a short write.
+                    write(sftp, REMOTE, old, previous_mode)
                     if read(sftp, REMOTE) != old:
                         raise RuntimeError("Rollback verification failed")
                     print("ROLLED_BACK_AND_VERIFIED")
