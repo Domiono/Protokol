@@ -413,6 +413,27 @@ foreach ($operations as $op) {
         if (!$lock || !flock($lock, LOCK_EX)) { if ($lock) fclose($lock); $results[]=['op_id'=>$opId,'ok'=>false,'error'=>'Baza sprzętu jest chwilowo zajęta.']; continue; }
         $items = rm_read_json_file($file, []);
         $id = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($op['product_id'] ?? $op['id'] ?? ''));
+        $createOpHash = '';
+        if ($action === 'product_save' && $id === '' && empty($op['product_id'])) {
+            // The UUID is stable in Android's offline queue. Keep only its hash
+            // alongside the offer so create + deduplication marker commit atomically.
+            $createOpHash = hash('sha256', 'rentmor-product-create:'.$opId);
+            $replayedId = null;
+            foreach ($items as $savedProduct) {
+                if (is_array($savedProduct) &&
+                    hash_equals($createOpHash, (string)($savedProduct['create_sync_hash'] ?? ''))) {
+                    $replayedId = (string)($savedProduct['id'] ?? '');
+                    break;
+                }
+            }
+            if ($replayedId !== null) {
+                flock($lock, LOCK_UN); fclose($lock);
+                $results[] = $replayedId !== ''
+                    ? ['op_id'=>$opId, 'ok'=>true, 'id'=>$replayedId, 'duplicate'=>true]
+                    : ['op_id'=>$opId, 'ok'=>false, 'error'=>'Uszkodzony wpis oferty. Zapis wstrzymany.'];
+                continue;
+            }
+        }
         if ($action === 'product_delete') {
             $before=count($items);
             $items=array_values(array_filter($items,fn($p)=>(string)($p['id']??'')!==$id));
@@ -504,6 +525,7 @@ foreach ($operations as $op) {
                 'deposit'=>round((float)$deposit,2),'olx'=>rm_text($op,'olx',500),'images'=>$images,
                 'date'=>date('Y-m-d H:i'),'phone_clicks'=>(int)($old['phone_clicks']??0)];
             $item=array_replace($old,$item,$offerContent,$bookingOptions);
+            if ($found < 0 && $createOpHash !== '') $item['create_sync_hash'] = $createOpHash;
             if($found>=0) $items[$found]=$item; else array_unshift($items,$item);
             $ok=true;
         }

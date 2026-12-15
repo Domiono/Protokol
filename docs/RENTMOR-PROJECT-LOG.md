@@ -1,3 +1,11 @@
+# 15.12.2026 — R-01: powtarzana synchronizacja nowej oferty Android (DRAFT, BEZ WDROŻENIA)
+
+**Problem potwierdzony w kodzie:** `server/protocol_sync.php` generował nowy losowy identyfikator przy każdym `product_save` bez `product_id`. Android utrzymuje stałe UUID `op_id` dla pozycji kolejki; jeśli serwer zapisał ofertę, ale odpowiedź HTTP zaginęła, ponowienie tej samej operacji mogło utworzyć drugi wpis oferty.
+
+**Poprawka przygotowana na gałęzi `agent/fix-product-create-idempotency-20261215`:** pod istniejącą wyłączną blokadą `data.json.lock` serwer rozpoznaje ponowne utworzenie po skrócie SHA-256 `op_id` zapisanym atomowo z nową ofertą jako `create_sync_hash`; zwraca wcześniej nadane `id` i `duplicate=true` bez ponownego przetwarzania zdjęć lub zmiany pól. Znacznik pozostaje przy edycjach istniejącej oferty. Odrębne operacje nadal mogą tworzyć odrębne oferty o podobnej nazwie. Nie zapisuje się pełnego `op_id` ani nowych danych klientów. Dotyczy utworzeń wykonanych po zastosowaniu poprawki, bez migracji wcześniejszych wpisów.
+
+**Test regresyjny:** `scripts/test_rental_api.py`, fikcyjny katalog i izolowany PHP CLI HTTP: ponowienie identycznego `op_id`, ponowienie po późniejszej edycji oraz inny `op_id`. Lokalne pełne testy API: nieuruchomione (brak lokalnego checkout repo i sieci w runnerze kontenera). GitHub Actions: do potwierdzenia. [Draft PR #175](https://github.com/Domiono/Protokol/pull/175) — bez merge i bez publikacji. Produkcja, katalog rzeczywistych ofert, ceny, APK i pliki prywatne **niezmienione przez agenta**.
+
 # 15.12.2026 — R-02: jawny błąd zamiast pominięcia zdjęcia (draft PR #176, bez wdrożenia)
 
 W `server/protocol_sync.php` usunięto ciche pomijanie nieprawidłowych, zbyt dużych lub niemożliwych do zapisania zdjęć oraz nadmiarowych plików. Zapis oferty Androida jest teraz odrzucany z czytelną przyczyną, gdy którekolwiek żądane zdjęcie nie może zostać dołączone. Wcześniej zapisane w ramach tego samego żądania nowe pliki są wtedy usuwane, a katalog, stare zdjęcia i ceny pozostają bez zmian. Brak zdjęć nadal jest dozwolony dla starszych klientów. Nie zmieniono APK ani rzeczywistych danych klientów.
