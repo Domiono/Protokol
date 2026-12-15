@@ -128,17 +128,23 @@ def main():
             print("REMOTE_SOURCE_HAS_ADDITIONAL_CONTENT_PRESERVED_BY_EXACT_PATCH")
         backup_dir = PRIVATE + "/protocolsync-" + uuid.uuid4().hex
         sftp.mkdir(backup_dir, mode=0o700)
+        print('BACKUP_DIRECTORY_CREATED')
         write(sftp, backup_dir + "/protocol_sync.php.before", old, 0o600)
+        print('PRIVATE_BACKUP_VERIFIED')
         write(sftp, backup_dir + "/protocol_sync.php.ready", new, 0o600)
+        print('PRIVATE_STAGING_VERIFIED')
         if read(sftp, REMOTE) != old:
             raise RuntimeError("Concurrent production modification: no publishing")
+        print('NO_CONCURRENT_CHANGE')
         previous_mode = stat.S_IMODE(sftp.lstat(REMOTE).st_mode)
         if previous_mode & 0o022 or previous_mode not in (0o600, 0o640, 0o644):
             raise RuntimeError("Unexpected source permissions")
         changed = False
         try:
             # The server must support atomic POSIX replacement or publication stops.
+            print('ATOMIC_RENAME_STARTED')
             sftp.posix_rename(backup_dir + "/protocol_sync.php.ready", REMOTE)
+            print('ATOMIC_RENAME_DONE')
             changed = True
             sftp.chmod(REMOTE, previous_mode)
             if read(sftp, REMOTE) != new:
