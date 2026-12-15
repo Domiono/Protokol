@@ -103,6 +103,30 @@ with tempfile.TemporaryDirectory() as td:
   assert shared.is_file(), 'Do not delete a photo referenced by another offer'
   assert call(edit_photo('photo-b',[]))['results'][0]['ok']
   assert not shared.exists(), 'Unreferenced photo should be deleted after commit'
+  # Photo uploads must be all-or-nothing: invalid files must not save a partial offer.
+  tiny_png='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScL/nwAAAABJRU5ErkJggg=='
+  before=(p/'data.json').read_bytes()
+  photo_offer=dict(product,name='Oferta ze zdjeciem')
+  rejected=call(dict(photo_offer,photos_base64=['not-base64']))['results'][0]
+  assert not rejected['ok'] and rejected.get('error'),rejected
+  assert (p/'data.json').read_bytes()==before
+  assert list(uploads.iterdir())==[], 'Invalid upload left a file behind'
+  rejected=call(dict(photo_offer,photos_base64=[tiny_png,'not-base64']))['results'][0]
+  assert not rejected['ok'] and rejected.get('error'),rejected
+  assert (p/'data.json').read_bytes()==before
+  assert list(uploads.iterdir())==[], 'Partial gallery persisted despite error'
+  rejected=call(dict(photo_offer,photos_base64=[tiny_png]*7))['results'][0]
+  assert not rejected['ok'] and (p/'data.json').read_bytes()==before
+  rejected=call(dict(photo_offer,photos_base64='not-an-array'))['results'][0]
+  assert not rejected['ok'] and (p/'data.json').read_bytes()==before
+  saved=call(dict(photo_offer,photos_base64=[tiny_png]))['results'][0]
+  assert saved['ok'],saved
+  gallery=next(item for item in json.loads((p/'data.json').read_text()) if item['id']==saved['id'])
+  assert len(gallery['images'])==1 and (uploads/gallery['images'][0]).is_file()
+  before=(p/'data.json').read_bytes()
+  rejected=call(dict(photo_offer,product_id=saved['id'],keep_images=[],photos_base64=['invalid']))['results'][0]
+  assert not rejected['ok'] and (p/'data.json').read_bytes()==before
+  assert (uploads/gallery['images'][0]).is_file(), 'Rejected edit deleted existing photo'
   assert json.loads((p/'protocols.json').read_text())==[]
   assert not call({'action':'equipment_add','name':'Assistant-only'},role='assistant')['results'][0]['ok']
   try:urllib.request.urlopen('http://127.0.0.1:18723/rental_equipment_names.php')

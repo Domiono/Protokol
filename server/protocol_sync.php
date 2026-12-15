@@ -480,21 +480,44 @@ foreach ($operations as $op) {
             }
             $newPhotoFiles=[];
             $photoData=$op['photos_base64']??[];
-            if(is_array($photoData)) foreach(array_slice($photoData,0,max(0,6-count($images))) as $encoded) {
-                if(!is_string($encoded) || strlen($encoded)>4000000) continue;
-                $binary=base64_decode($encoded,true); if($binary===false || strlen($binary)>2800000) continue;
+            $photoError='';
+            $available=max(0,6-count($images));
+            if(!is_array($photoData) || !array_is_list($photoData) || count($photoData)>$available){
+                $photoError='Nieprawidłowa lista zdjęć. Oferta może zawierać maksymalnie 6 zdjęć.';
+            } else foreach($photoData as $encoded){
+                if(!is_string($encoded) || strlen($encoded)>4000000){
+                    $photoError='Zdjęcie jest nieprawidłowe lub zbyt duże (limit 2,8 MB).'; break;
+                }
+                $binary=base64_decode($encoded,true);
+                if($binary===false || strlen($binary)>2800000){
+                    $photoError='Nie udało się odczytać zdjęcia lub przekroczono limit 2,8 MB.'; break;
+                }
                 $info=@getimagesizefromstring($binary);
                 if(!$info || !in_array($info['mime'],['image/jpeg','image/png','image/webp'],true)
                    || ($info[0]??0)<1 || ($info[1]??0)<1 ||
-                   $info[0]>8000 || $info[1]>8000 || $info[0]*$info[1]>24000000) continue;
+                   $info[0]>8000 || $info[1]>8000 || $info[0]*$info[1]>24000000){
+                    $photoError='Nieprawidłowy obraz. Dozwolone formaty: JPG, PNG i WebP.'; break;
+                }
                 $ext=['image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp'][$info['mime']];
-                $dir=__DIR__.'/uploads'; if(!is_dir($dir) && !mkdir($dir,0755,true)) continue;
+                $dir=__DIR__.'/uploads';
+                if(!is_dir($dir) && !@mkdir($dir,0755,true) && !is_dir($dir)){
+                    $photoError='Nie udało się przygotować katalogu zdjęć.'; break;
+                }
                 $filename='sprzet_'.bin2hex(random_bytes(12)).'.'.$ext;
                 $destination=$dir.'/'.$filename;
-                if(@file_put_contents($destination,$binary,LOCK_EX)===strlen($binary)) {
-                    $images[]=$filename;
-                    $newPhotoFiles[]=$destination;
-                } else @unlink($destination);
+                if(@file_put_contents($destination,$binary,LOCK_EX)!==strlen($binary)){
+                    @unlink($destination);
+                    $photoError='Nie udało się zapisać zdjęcia. Oferta nie została zmieniona.'; break;
+                }
+                $images[]=$filename;
+                $newPhotoFiles[]=$destination;
+            }
+            if($photoError!==''){
+                // An invalid later photo must not leave earlier uploads or catalogue edits.
+                foreach($newPhotoFiles as $created) @unlink($created);
+                flock($lock,LOCK_UN); fclose($lock);
+                $results[]=['op_id'=>$opId,'ok'=>false,'error'=>$photoError];
+                continue;
             }
             $item=['id'=>$id,'name'=>htmlspecialchars($name,ENT_QUOTES,'UTF-8'),'category'=>$category,
                 'desc'=>htmlspecialchars(rm_booking_remove_legacy_price_text($old,$desc),ENT_QUOTES,'UTF-8'),'seo_title'=>rm_text($op,'seo_title',180),

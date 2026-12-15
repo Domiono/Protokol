@@ -1,3 +1,9 @@
+# 15.12.2026 — R-02: jawny błąd zamiast pominięcia zdjęcia (draft PR #176, bez wdrożenia)
+
+W `server/protocol_sync.php` usunięto ciche pomijanie nieprawidłowych, zbyt dużych lub niemożliwych do zapisania zdjęć oraz nadmiarowych plików. Zapis oferty Androida jest teraz odrzucany z czytelną przyczyną, gdy którekolwiek żądane zdjęcie nie może zostać dołączone. Wcześniej zapisane w ramach tego samego żądania nowe pliki są wtedy usuwane, a katalog, stare zdjęcia i ceny pozostają bez zmian. Brak zdjęć nadal jest dozwolony dla starszych klientów. Nie zmieniono APK ani rzeczywistych danych klientów.
+
+Dodano regresję HTTP/PHP na fikcyjnym katalogu: błędny base64, dobre zdjęcie przed błędnym, przekroczenie sześciu zdjęć, nieprawidłowy typ pola, poprawny PNG i odrzucona edycja z zachowaniem starej galerii. Lokalny pełny test: do potwierdzenia; testy GitHub Actions: do potwierdzenia po otwarciu PR. Kod tylko na osobnej gałęzi, produkcja bez zmian. Pozostałe aspekty R-02 (zachowanie aplikacji podczas korekty błędu) wymagają weryfikacji na Androidzie.
+
 # 02.12.2026 — ustawianie cen dodatków przy dodawaniu i edycji sprzętu
 
 Sekcja „Dodatki do rezerwacji” w edycji WWW i Androida zapisuje opcje w tym samym katalogu, z którego korzystają strona, kalendarz i zgłoszenie. Istniejące opcje mają dotychczasowe stawki. Edycja starszym klientem zachowuje dodatki. Testy PHP, HTTP, JS i Android zaliczone. [PR #172](https://github.com/Domiono/Protokol/pull/172). [Wdrożenie #46965100069](https://github.com/Domiono/Protokol/actions/runs/46965100069) zweryfikowało publiczną cenę zestawu, odczyt kodu oraz podpis i publiczne bajty [APK 1.7.40 (55)](https://rentmor.pl/download-app.php?release=55). Ścieżka w aplikacji: edycja sprzętu → Warunki wynajmu → Dodatki do rezerwacji. Test usuwania dawnej stawki T-Racera i prywatne kopie postępów są sprawdzane w końcowym przebiegu.
