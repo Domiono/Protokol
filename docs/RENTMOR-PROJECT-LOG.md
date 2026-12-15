@@ -1,3 +1,9 @@
+# 15.12.2026 — R-02: jawny błąd zamiast pominięcia zdjęcia (PR roboczy, bez wdrożenia)
+
+W `server/protocol_sync.php` usunięto ciche pomijanie nieprawidłowych, zbyt dużych lub niemożliwych do zapisania zdjęć oraz nadmiarowych plików. Zapis oferty Androida jest teraz odrzucany z czytelną przyczyną, gdy którekolwiek żądane zdjęcie nie może zostać dołączone. Wcześniej zapisane w ramach tego samego żądania nowe pliki są wtedy usuwane, a katalog, stare zdjęcia i ceny pozostają bez zmian. Brak zdjęć nadal jest dozwolony dla starszych klientów. Nie zmieniono APK ani rzeczywistych danych klientów.
+
+Dodano regresję HTTP/PHP na fikcyjnym katalogu: błędny base64, dobre zdjęcie przed błędnym, przekroczenie sześciu zdjęć, nieprawidłowy typ pola, poprawny PNG i odrzucona edycja z zachowaniem starej galerii. Lokalny pełny test: do potwierdzenia; testy GitHub Actions: do potwierdzenia po otwarciu PR. Kod tylko na osobnej gałęzi, produkcja bez zmian. Pozostałe aspekty R-02 (zachowanie aplikacji podczas korekty błędu) wymagają weryfikacji na Androidzie.
+
 # 02.12.2026 — edycja dodatków w ofercie WWW i Android
 
 W formularzu „Dodaj sprzęt” i „Edytuj” dodano sekcję „Dodatki do rezerwacji” z ceną całego zestawu za dobę, dopłatą za dobę, ceną za sztukę i rozliczeniem do ustalenia. Można wskazać sprawdzanie puli odkurzaczy przemysłowych, dodać albo usunąć opcję. Dotychczasowe opcje wypełniają się z zachowaniem stawek, a zestaw żyrafy korzysta z ceny swojej odrębnej oferty. Zapis katalogu zasila publiczną listę dodatków, formularz, kalendarz i podsumowanie zgłoszenia. Przy zapisie znanych ofert usuwane są dawne ręcznie wpisane równoważne linie cenowe.
