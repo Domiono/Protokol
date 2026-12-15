@@ -1,3 +1,7 @@
+# 15.12.2026 — stały, kontrolowany mechanizm publikacji przez GitHub Actions (PR w przygotowaniu)
+
+Za zgodą właściciela dodano ręczny workflow `.github/workflows/booking-deploy.yml` oraz `deployment/rentmor-publish/publish.py`, manifest i test bez sekretów. Proces ma kopiować prywatnie poprzedni kod na hostingu, nałożyć dokładny kontekstowy patch na bieżącą wersję (bez nadpisywania nowszych zmian), sprawdzić składnię, odczyt zwrotny i publiczne API oraz cofać własne zmiany przy błędzie. Wyłącznie po manualnym uruchomieniu z `main`; samo scalenie nie publikuje. Pierwszy manifest `rentmor-sync-fixes-20261215` obejmuje tylko `server/protocol_sync.php` i PR #175/#176, bez APK, cen i danych klientów. Test kodu publikatora i kontrola GitHub Actions: do podania w końcowym raporcie. **Na tym etapie produkcja niezmieniona; wdrożenie i jego wynik do potwierdzenia.**
+
 # 15.12.2026 — R-01: powtarzana synchronizacja nowej oferty Android (DRAFT, BEZ WDROŻENIA)
 
 **Problem potwierdzony w kodzie:** `server/protocol_sync.php` generował nowy losowy identyfikator przy każdym `product_save` bez `product_id`. Android utrzymuje stałe UUID `op_id` dla pozycji kolejki; jeśli serwer zapisał ofertę, ale odpowiedź HTTP zaginęła, ponowienie tej samej operacji mogło utworzyć drugi wpis oferty.
