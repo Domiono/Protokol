@@ -1,3 +1,7 @@
+# 15.12.2026 — stały, kontrolowany mechanizm publikacji przez GitHub Actions (PR w przygotowaniu)
+
+Za zgodą właściciela dodano ręczny workflow `.github/workflows/booking-deploy.yml` oraz `deployment/rentmor-publish/publish.py`, manifest i test bez sekretów. Proces ma kopiować prywatnie poprzedni kod na hostingu, nałożyć dokładny kontekstowy patch na bieżącą wersję (bez nadpisywania nowszych zmian), sprawdzić składnię, odczyt zwrotny i publiczne API oraz cofać własne zmiany przy błędzie. Wyłącznie po manualnym uruchomieniu z `main`; samo scalenie nie publikuje. Pierwszy manifest `rentmor-sync-fixes-20261215` obejmuje tylko `server/protocol_sync.php` i PR #175/#176, bez APK, cen i danych klientów. Test kodu publikatora i kontrola GitHub Actions: do podania w końcowym raporcie. **Na tym etapie produkcja niezmieniona; wdrożenie i jego wynik do potwierdzenia.**
+
 # 15.12.2026 — R-02: jawny błąd zamiast pominięcia zdjęcia (draft PR #176, bez wdrożenia)
 
 W `server/protocol_sync.php` usunięto ciche pomijanie nieprawidłowych, zbyt dużych lub niemożliwych do zapisania zdjęć oraz nadmiarowych plików. Zapis oferty Androida jest teraz odrzucany z czytelną przyczyną, gdy którekolwiek żądane zdjęcie nie może zostać dołączone. Wcześniej zapisane w ramach tego samego żądania nowe pliki są wtedy usuwane, a katalog, stare zdjęcia i ceny pozostają bez zmian. Brak zdjęć nadal jest dozwolony dla starszych klientów. Nie zmieniono APK ani rzeczywistych danych klientów.
