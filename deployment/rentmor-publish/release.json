@@ -1,0 +1,9 @@
+{
+  "release_id": "rentmor-sync-fixes-20261215",
+  "base_commit": "3e85d85e9a1325ef63af4eec4b67c506b036d19b",
+  "target_commit": "e8df1a4594c6dbd5afaedb7e165cb32771576dbf",
+  "files": [
+    "server/protocol_sync.php"
+  ],
+  "notes": "Owner-approved release: #175 stable retry ID and #176 all-or-nothing photos. No APK, prices, reservations or customer data."
+}

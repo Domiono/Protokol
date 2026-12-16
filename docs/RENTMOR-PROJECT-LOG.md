@@ -1,3 +1,7 @@
+# 16.12.2026 — synchronizacja PR #174 z main (bez wdrożenia)
+
+Zachowano historię obu gałęzi. Testy poprzedniego commitu: 4/4 CI; testy po synchronizacji do potwierdzenia. Bez publikacji APK i zmian produkcji.
+
 # 04.12.2026 — PDF ze statystykami najmu w Androidzie
 
 Na ekranie **Statystyki najmu** dodano przycisk **Pobierz PDF** dla administratora. Domyślnie zaznacza bieżący miesiąc. Wybór całego roku lub pojedynczych miesięcy z kilku lat tworzy jeden plik w **Pobrane / RentMor** z opcją udostępnienia. PDF zawiera podsumowanie i rozbicie miesięczne, liczbę rozliczeń i dób, przychód, straty, koszty bieżące, zakupy i wynik. Pokazuje koszty bez wskazanego sprzętu, sprzęt z zerową liczbą rozliczeń oraz użycie poszczególnych urządzeń w zestawach. Kwoty wspólnych rezerwacji są wykazane przy zestawie. Dokument zawiera zbiorcze dane i nazwy sprzętu.
@@ -5,6 +9,30 @@ Na ekranie **Statystyki najmu** dodano przycisk **Pobierz PDF** dla administrato
 Przychód i straty są przypisane według daty rozliczenia, koszty według daty wydatku. Kwoty i liczenie dni korzystają z istniejącej analityki aplikacji. Kompilacja nowych klas z Android SDK 35 i osiem testów JVM na fikcyjnych danych zaliczone. Zaliczone cztery kontrole GitHuba, w tym [testy operacji najmu](https://github.com/Domiono/Protokol/actions/runs/47290918150) i [testy edytora ofert](https://github.com/Domiono/Protokol/actions/runs/47290918207) z `testDebugUnitTest` i `assembleDebug`. W wynikach potwierdzono wybór niekolejnych miesięcy, łączenie okresów z różnych lat, wyliczenie kosztów, przypisanie kwot zestawów i dostęp administratora. Próba pobrania na emulatorze zatrzymała się na rozruchu systemu. Weryfikacja zapisu PDF na fizycznym telefonie do potwierdzenia.
 
 Zmiana w [PR #174](https://github.com/Domiono/Protokol/pull/174), commit kodu `767332ee7cac96c078a1c9736393fc581a43c9e8`. Właściciel zatwierdził wydanie Android 1.7.41 (56) na bazie wersji 1.7.40 (55). Wynik podpisanej kompilacji, publikacji instalatora i odczytu zwrotnego do potwierdzenia.
+
+# 15.12.2026 — poprawki R-01/R-02 NA PRODUKCJI; stały proces GitHub Actions gotowy
+
+PR #175 i #176 są scalone. Wcześniejsze jednorazowe [wdrożenie #49507720944](https://github.com/Domiono/Protokol/actions/runs/49507720944) zakończyło się sukcesem 15.12.2026 ok. 10:27 czasu polskiego: prywatny backup, zapis i odczyt zwrotny `protocol_sync.php`, publiczna odpowiedź API 401 oraz SHA256 wdrożonego pliku `298803612aa5e50a2e05407a18ee3da119c7ff1a07902328c9a2734ea1573b69`. Nie publikowano nowego APK, nie zmieniano cen ani danych klientów.
+
+Stały proces ręcznej publikacji przez GitHub Actions został scalony w [PR #177](https://github.com/Domiono/Protokol/pull/177), commit `dc48740c77fe6befabb99a4fdc8296f495ac1da1`, po pięciu zaliczonych kontrolach (w tym test publikatora, PHP, Android, bezpieczeństwo). [Kontrola uruchomienia #49509560147](https://github.com/Domiono/Protokol/actions/runs/49509560147) potwierdziła, że oba hunki poprawki są **już obecne na hostingu** (`RELEASE_ALREADY_PRESENT`), a publiczne API działa; nie wykonała drugiego zapisu. Tymczasowy workflow pierwszego wydania został usunięty z gałęzi wydaniowej. Kolejne publikacje należy uruchamiać wyłącznie ręcznie z `main` po zaktualizowaniu i przetestowaniu manifestu oraz zgodzie właściciela. Wcześniejsze wpisy „DRAFT/BEZ WDROŻENIA” opisują stany historyczne, nie bieżący stan produkcji.
+
+# 15.12.2026 — stały, kontrolowany mechanizm publikacji przez GitHub Actions (PR w przygotowaniu)
+
+Za zgodą właściciela dodano ręczny workflow `.github/workflows/booking-deploy.yml` oraz `deployment/rentmor-publish/publish.py`, manifest i test bez sekretów. Proces ma kopiować prywatnie poprzedni kod na hostingu, nałożyć dokładny kontekstowy patch na bieżącą wersję (bez nadpisywania nowszych zmian), sprawdzić składnię, odczyt zwrotny i publiczne API oraz cofać własne zmiany przy błędzie. Wyłącznie po manualnym uruchomieniu z `main`; samo scalenie nie publikuje. Pierwszy manifest `rentmor-sync-fixes-20261215` obejmuje tylko `server/protocol_sync.php` i PR #175/#176, bez APK, cen i danych klientów. Test kodu publikatora i kontrola GitHub Actions: do podania w końcowym raporcie. **Na tym etapie produkcja niezmieniona; wdrożenie i jego wynik do potwierdzenia.**
+
+# 15.12.2026 — R-01: powtarzana synchronizacja nowej oferty Android (DRAFT, BEZ WDROŻENIA)
+
+**Problem potwierdzony w kodzie:** `server/protocol_sync.php` generował nowy losowy identyfikator przy każdym `product_save` bez `product_id`. Android utrzymuje stałe UUID `op_id` dla pozycji kolejki; jeśli serwer zapisał ofertę, ale odpowiedź HTTP zaginęła, ponowienie tej samej operacji mogło utworzyć drugi wpis oferty.
+
+**Poprawka przygotowana na gałęzi `agent/fix-product-create-idempotency-20261215`:** pod istniejącą wyłączną blokadą `data.json.lock` serwer rozpoznaje ponowne utworzenie po skrócie SHA-256 `op_id` zapisanym atomowo z nową ofertą jako `create_sync_hash`; zwraca wcześniej nadane `id` i `duplicate=true` bez ponownego przetwarzania zdjęć lub zmiany pól. Znacznik pozostaje przy edycjach istniejącej oferty. Odrębne operacje nadal mogą tworzyć odrębne oferty o podobnej nazwie. Nie zapisuje się pełnego `op_id` ani nowych danych klientów. Dotyczy utworzeń wykonanych po zastosowaniu poprawki, bez migracji wcześniejszych wpisów.
+
+**Test regresyjny:** `scripts/test_rental_api.py`, fikcyjny katalog i izolowany PHP CLI HTTP: ponowienie identycznego `op_id`, ponowienie po późniejszej edycji oraz inny `op_id`. Lokalne pełne testy API: nieuruchomione (brak lokalnego checkout repo i sieci w runnerze kontenera). GitHub Actions: do potwierdzenia. [Draft PR #175](https://github.com/Domiono/Protokol/pull/175) — bez merge i bez publikacji. Produkcja, katalog rzeczywistych ofert, ceny, APK i pliki prywatne **niezmienione przez agenta**.
+
+# 15.12.2026 — R-02: jawny błąd zamiast pominięcia zdjęcia (draft PR #176, bez wdrożenia)
+
+W `server/protocol_sync.php` usunięto ciche pomijanie nieprawidłowych, zbyt dużych lub niemożliwych do zapisania zdjęć oraz nadmiarowych plików. Zapis oferty Androida jest teraz odrzucany z czytelną przyczyną, gdy którekolwiek żądane zdjęcie nie może zostać dołączone. Wcześniej zapisane w ramach tego samego żądania nowe pliki są wtedy usuwane, a katalog, stare zdjęcia i ceny pozostają bez zmian. Brak zdjęć nadal jest dozwolony dla starszych klientów. Nie zmieniono APK ani rzeczywistych danych klientów.
+
+Dodano regresję HTTP/PHP na fikcyjnym katalogu: błędny base64, dobre zdjęcie przed błędnym, przekroczenie sześciu zdjęć, nieprawidłowy typ pola, poprawny PNG i odrzucona edycja z zachowaniem starej galerii. Lokalny pełny test: do potwierdzenia; testy GitHub Actions: do potwierdzenia po otwarciu PR. Kod tylko na osobnej gałęzi, produkcja bez zmian. Pozostałe aspekty R-02 (zachowanie aplikacji podczas korekty błędu) wymagają weryfikacji na Androidzie.
 
 # 02.12.2026 — edycja dodatków w ofercie WWW i Android
 

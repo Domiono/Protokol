@@ -17,7 +17,9 @@ with tempfile.TemporaryDirectory() as td:
   def call(op=None,role='admin'):
    global seq
    seq+=1
-   if op:op=dict(op,op_id='op'+str(seq))
+   if op:
+    op=dict(op)
+    op.setdefault('op_id','op'+str(seq))
    req=urllib.request.Request('http://127.0.0.1:18723/protocol_sync.php',data=json.dumps({'operations':[op]}).encode() if op else None,headers={'Cookie':'rm_protocol_device=test-'+role,'Content-Type':'application/json','X-RentMor-Sync':'1'})
    return json.load(urllib.request.urlopen(req))
   assert len(call()['site_stats']['phone_events'])==1
@@ -65,6 +67,24 @@ with tempfile.TemporaryDirectory() as td:
   create=dict(product,name='Nowy sprzęt z dodatkiem',booking_options_revision=revision,booking_options=[option])
   assert call(create)['results'][0]['ok']
   assert json.loads((p/'protocols.json').read_text())==[]
+  # Replaying a queued product creation after the server reply is lost must not
+  # create another public offer, even after an unrelated edit of the first one.
+  lost_ack=dict(product,name='Created once after lost acknowledgement',op_id='lost-ack-create-01')
+  created=call(lost_ack)['results'][0]
+  retried=call(lost_ack)['results'][0]
+  assert created['ok'] and retried['ok'] and retried.get('duplicate') is True, (created,retried)
+  assert retried['id']==created['id'], 'Retried create returned a different product ID'
+  edited=call(dict(product,product_id=created['id'],name='Created once, edited',price='85'))['results'][0]
+  assert edited['ok'] and edited['id']==created['id']
+  retry_after_edit=call(lost_ack)['results'][0]
+  assert retry_after_edit['ok'] and retry_after_edit.get('duplicate') is True
+  assert retry_after_edit['id']==created['id']
+  catalogue=json.loads((p/'data.json').read_text())
+  matches=[item for item in catalogue if item['id']==created['id']]
+  assert len(matches)==1 and matches[0]['name']=='Created once, edited' and matches[0]['price']==85
+  assert not any(item['name']==lost_ack['name'] for item in catalogue), 'Replay recreated an old offer'
+  other=call(dict(lost_ack,op_id='lost-ack-create-02'))['results'][0]
+  assert other['ok'] and other['id']!=created['id'], 'Different create operation incorrectly deduplicated'
   # Gallery editing must accept only original filenames and preserve shared files.
   uploads=p/'uploads';uploads.mkdir(exist_ok=True)
   shared=uploads/'shared-image.jpg';shared.write_bytes(b'test-image')
@@ -83,6 +103,30 @@ with tempfile.TemporaryDirectory() as td:
   assert shared.is_file(), 'Do not delete a photo referenced by another offer'
   assert call(edit_photo('photo-b',[]))['results'][0]['ok']
   assert not shared.exists(), 'Unreferenced photo should be deleted after commit'
+  # Photo uploads must be all-or-nothing: invalid files must not save a partial offer.
+  tiny_png='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScL/nwAAAABJRU5ErkJggg=='
+  before=(p/'data.json').read_bytes()
+  photo_offer=dict(product,name='Oferta ze zdjeciem')
+  rejected=call(dict(photo_offer,photos_base64=['not-base64']))['results'][0]
+  assert not rejected['ok'] and rejected.get('error'),rejected
+  assert (p/'data.json').read_bytes()==before
+  assert list(uploads.iterdir())==[], 'Invalid upload left a file behind'
+  rejected=call(dict(photo_offer,photos_base64=[tiny_png,'not-base64']))['results'][0]
+  assert not rejected['ok'] and rejected.get('error'),rejected
+  assert (p/'data.json').read_bytes()==before
+  assert list(uploads.iterdir())==[], 'Partial gallery persisted despite error'
+  rejected=call(dict(photo_offer,photos_base64=[tiny_png]*7))['results'][0]
+  assert not rejected['ok'] and (p/'data.json').read_bytes()==before
+  rejected=call(dict(photo_offer,photos_base64='not-an-array'))['results'][0]
+  assert not rejected['ok'] and (p/'data.json').read_bytes()==before
+  saved=call(dict(photo_offer,photos_base64=[tiny_png]))['results'][0]
+  assert saved['ok'],saved
+  gallery=next(item for item in json.loads((p/'data.json').read_text()) if item['id']==saved['id'])
+  assert len(gallery['images'])==1 and (uploads/gallery['images'][0]).is_file()
+  before=(p/'data.json').read_bytes()
+  rejected=call(dict(photo_offer,product_id=saved['id'],keep_images=[],photos_base64=['invalid']))['results'][0]
+  assert not rejected['ok'] and (p/'data.json').read_bytes()==before
+  assert (uploads/gallery['images'][0]).is_file(), 'Rejected edit deleted existing photo'
   assert json.loads((p/'protocols.json').read_text())==[]
   assert not call({'action':'equipment_add','name':'Assistant-only'},role='assistant')['results'][0]['ok']
   try:urllib.request.urlopen('http://127.0.0.1:18723/rental_equipment_names.php')

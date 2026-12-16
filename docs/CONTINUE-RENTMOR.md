@@ -1,8 +1,28 @@
+# 16.12.2026 — synchronizacja PR #174 z main (bez wdrożenia)
+
+Zachowano historię obu gałęzi. Testy poprzedniego commitu: 4/4 CI; testy po synchronizacji do potwierdzenia. Bez publikacji APK i zmian produkcji.
+
 # 04.12.2026 — PDF ze statystykami najmu w Androidzie
 
 W gałęzi `codex/rental-finance-pdf-20261204` administrator może wejść w **Statystyki najmu → Pobierz PDF**, wybrać miesiąc, pełny rok lub dowolne miesiące z kilku lat i zapisać jeden plik w **Pobrane / RentMor**. Przycisk **Udostępnij** otwiera systemowy wybór aplikacji. Raport korzysta z lokalnych danych finansowych, podaje przychód, koszty, wynik, najmy i doby według sprzętu oraz zestawów.
 
 Aktualizacja Android 1.7.41 (56), przygotowana w [PR #174](https://github.com/Domiono/Protokol/pull/174) na bazie wydania 1.7.40 (55). Kompilacja nowych klas i osiem testów obliczeń JVM zaliczone. Cztery kontrole GitHub Actions przeszły, w tym [pełne testy Androida, PHP i kompilacja debug](https://github.com/Domiono/Protokol/actions/runs/47290918150). Właściciel zatwierdził wydanie. Podpisany APK, publikacja oraz pobieranie PDF na fizycznym telefonie do potwierdzenia.
+
+# 15.12.2026 — poprawki R-01/R-02 NA PRODUKCJI; stały proces GitHub Actions gotowy
+
+PR #175 i #176 są scalone. Wcześniejsze jednorazowe [wdrożenie #49507720944](https://github.com/Domiono/Protokol/actions/runs/49507720944) zakończyło się sukcesem 15.12.2026 ok. 10:27 czasu polskiego: prywatny backup, zapis i odczyt zwrotny `protocol_sync.php`, publiczna odpowiedź API 401 oraz SHA256 wdrożonego pliku `298803612aa5e50a2e05407a18ee3da119c7ff1a07902328c9a2734ea1573b69`. Nie publikowano nowego APK, nie zmieniano cen ani danych klientów.
+
+Stały proces ręcznej publikacji przez GitHub Actions został scalony w [PR #177](https://github.com/Domiono/Protokol/pull/177), commit `dc48740c77fe6befabb99a4fdc8296f495ac1da1`, po pięciu zaliczonych kontrolach (w tym test publikatora, PHP, Android, bezpieczeństwo). [Kontrola uruchomienia #49509560147](https://github.com/Domiono/Protokol/actions/runs/49509560147) potwierdziła, że oba hunki poprawki są **już obecne na hostingu** (`RELEASE_ALREADY_PRESENT`), a publiczne API działa; nie wykonała drugiego zapisu. Tymczasowy workflow pierwszego wydania został usunięty z gałęzi wydaniowej. Kolejne publikacje należy uruchamiać wyłącznie ręcznie z `main` po zaktualizowaniu i przetestowaniu manifestu oraz zgodzie właściciela. Wcześniejsze wpisy „DRAFT/BEZ WDROŻENIA” opisują stany historyczne, nie bieżący stan produkcji.
+
+# 15.12.2026 — stały, kontrolowany mechanizm publikacji przez GitHub Actions (PR w przygotowaniu)
+
+Za zgodą właściciela dodano ręczny workflow `.github/workflows/booking-deploy.yml` oraz `deployment/rentmor-publish/publish.py`, manifest i test bez sekretów. Proces ma kopiować prywatnie poprzedni kod na hostingu, nałożyć dokładny kontekstowy patch na bieżącą wersję (bez nadpisywania nowszych zmian), sprawdzić składnię, odczyt zwrotny i publiczne API oraz cofać własne zmiany przy błędzie. Wyłącznie po manualnym uruchomieniu z `main`; samo scalenie nie publikuje. Pierwszy manifest `rentmor-sync-fixes-20261215` obejmuje tylko `server/protocol_sync.php` i PR #175/#176, bez APK, cen i danych klientów. Test kodu publikatora i kontrola GitHub Actions: do podania w końcowym raporcie. **Na tym etapie produkcja niezmieniona; wdrożenie i jego wynik do potwierdzenia.**
+
+# 15.12.2026 — R-02: jawny błąd zamiast pominięcia zdjęcia (draft PR #176, bez wdrożenia)
+
+W `server/protocol_sync.php` usunięto ciche pomijanie nieprawidłowych, zbyt dużych lub niemożliwych do zapisania zdjęć oraz nadmiarowych plików. Zapis oferty Androida jest teraz odrzucany z czytelną przyczyną, gdy którekolwiek żądane zdjęcie nie może zostać dołączone. Wcześniej zapisane w ramach tego samego żądania nowe pliki są wtedy usuwane, a katalog, stare zdjęcia i ceny pozostają bez zmian. Brak zdjęć nadal jest dozwolony dla starszych klientów. Nie zmieniono APK ani rzeczywistych danych klientów.
+
+Dodano regresję HTTP/PHP na fikcyjnym katalogu: błędny base64, dobre zdjęcie przed błędnym, przekroczenie sześciu zdjęć, nieprawidłowy typ pola, poprawny PNG i odrzucona edycja z zachowaniem starej galerii. Lokalny pełny test: do potwierdzenia; testy GitHub Actions: do potwierdzenia po otwarciu PR. Kod tylko na osobnej gałęzi, produkcja bez zmian. Pozostałe aspekty R-02 (zachowanie aplikacji podczas korekty błędu) wymagają weryfikacji na Androidzie.
 
 # 02.12.2026 — ustawianie cen dodatków przy dodawaniu i edycji sprzętu
 
