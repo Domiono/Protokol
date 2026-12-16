@@ -1,3 +1,15 @@
+# 16.12.2026 — synchronizacja PR #174 z main (bez wdrożenia)
+
+Zachowano historię obu gałęzi. Testy poprzedniego commitu: 4/4 CI; testy po synchronizacji do potwierdzenia. Bez publikacji APK i zmian produkcji.
+
+# 04.12.2026 — PDF ze statystykami najmu w Androidzie
+
+Na ekranie **Statystyki najmu** dodano przycisk **Pobierz PDF** dla administratora. Domyślnie zaznacza bieżący miesiąc. Wybór całego roku lub pojedynczych miesięcy z kilku lat tworzy jeden plik w **Pobrane / RentMor** z opcją udostępnienia. PDF zawiera podsumowanie i rozbicie miesięczne, liczbę rozliczeń i dób, przychód, straty, koszty bieżące, zakupy i wynik. Pokazuje koszty bez wskazanego sprzętu, sprzęt z zerową liczbą rozliczeń oraz użycie poszczególnych urządzeń w zestawach. Kwoty wspólnych rezerwacji są wykazane przy zestawie. Dokument zawiera zbiorcze dane i nazwy sprzętu.
+
+Przychód i straty są przypisane według daty rozliczenia, koszty według daty wydatku. Kwoty i liczenie dni korzystają z istniejącej analityki aplikacji. Kompilacja nowych klas z Android SDK 35 i osiem testów JVM na fikcyjnych danych zaliczone. Zaliczone cztery kontrole GitHuba, w tym [testy operacji najmu](https://github.com/Domiono/Protokol/actions/runs/47290918150) i [testy edytora ofert](https://github.com/Domiono/Protokol/actions/runs/47290918207) z `testDebugUnitTest` i `assembleDebug`. W wynikach potwierdzono wybór niekolejnych miesięcy, łączenie okresów z różnych lat, wyliczenie kosztów, przypisanie kwot zestawów i dostęp administratora. Próba pobrania na emulatorze zatrzymała się na rozruchu systemu. Weryfikacja zapisu PDF na fizycznym telefonie do potwierdzenia.
+
+Zmiana w [PR #174](https://github.com/Domiono/Protokol/pull/174), commit kodu `767332ee7cac96c078a1c9736393fc581a43c9e8`. Właściciel zatwierdził wydanie Android 1.7.41 (56) na bazie wersji 1.7.40 (55). Wynik podpisanej kompilacji, publikacji instalatora i odczytu zwrotnego do potwierdzenia.
+
 # 15.12.2026 — poprawki R-01/R-02 NA PRODUKCJI; stały proces GitHub Actions gotowy
 
 PR #175 i #176 są scalone. Wcześniejsze jednorazowe [wdrożenie #49507720944](https://github.com/Domiono/Protokol/actions/runs/49507720944) zakończyło się sukcesem 15.12.2026 ok. 10:27 czasu polskiego: prywatny backup, zapis i odczyt zwrotny `protocol_sync.php`, publiczna odpowiedź API 401 oraz SHA256 wdrożonego pliku `298803612aa5e50a2e05407a18ee3da119c7ff1a07902328c9a2734ea1573b69`. Nie publikowano nowego APK, nie zmieniano cen ani danych klientów.

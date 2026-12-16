@@ -1,3 +1,13 @@
+# 16.12.2026 — synchronizacja PR #174 z main (bez wdrożenia)
+
+Zachowano historię obu gałęzi. Testy poprzedniego commitu: 4/4 CI; testy po synchronizacji do potwierdzenia. Bez publikacji APK i zmian produkcji.
+
+# 04.12.2026 — PDF ze statystykami najmu w Androidzie
+
+W gałęzi `codex/rental-finance-pdf-20261204` administrator może wejść w **Statystyki najmu → Pobierz PDF**, wybrać miesiąc, pełny rok lub dowolne miesiące z kilku lat i zapisać jeden plik w **Pobrane / RentMor**. Przycisk **Udostępnij** otwiera systemowy wybór aplikacji. Raport korzysta z lokalnych danych finansowych, podaje przychód, koszty, wynik, najmy i doby według sprzętu oraz zestawów.
+
+Aktualizacja Android 1.7.41 (56), przygotowana w [PR #174](https://github.com/Domiono/Protokol/pull/174) na bazie wydania 1.7.40 (55). Kompilacja nowych klas i osiem testów obliczeń JVM zaliczone. Cztery kontrole GitHub Actions przeszły, w tym [pełne testy Androida, PHP i kompilacja debug](https://github.com/Domiono/Protokol/actions/runs/47290918150). Właściciel zatwierdził wydanie. Podpisany APK, publikacja oraz pobieranie PDF na fizycznym telefonie do potwierdzenia.
+
 # 15.12.2026 — poprawki R-01/R-02 NA PRODUKCJI; stały proces GitHub Actions gotowy
 
 PR #175 i #176 są scalone. Wcześniejsze jednorazowe [wdrożenie #49507720944](https://github.com/Domiono/Protokol/actions/runs/49507720944) zakończyło się sukcesem 15.12.2026 ok. 10:27 czasu polskiego: prywatny backup, zapis i odczyt zwrotny `protocol_sync.php`, publiczna odpowiedź API 401 oraz SHA256 wdrożonego pliku `298803612aa5e50a2e05407a18ee3da119c7ff1a07902328c9a2734ea1573b69`. Nie publikowano nowego APK, nie zmieniano cen ani danych klientów.

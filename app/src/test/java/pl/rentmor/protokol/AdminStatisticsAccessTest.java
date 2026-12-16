@@ -64,6 +64,7 @@ public class AdminStatisticsAccessTest {
         method.setAccessible(true);
         method.invoke(activity);
         assertFalse(shows(activity.findViewById(android.R.id.content),"Finanse RentMor"));
+        assertFalse(shows(activity.findViewById(android.R.id.content),"Pobierz PDF"));
         Method equipment=MainActivity.class.getDeclaredMethod("equipmentProfitabilityPage");
         equipment.setAccessible(true);
         equipment.invoke(activity);
@@ -102,12 +103,16 @@ public class AdminStatisticsAccessTest {
         assertFalse("Bottom contact section should be removed",shows(screen,"KONTAKT Z KLIENTAMI"));
         assertFalse("Old text menu item should be removed",shows(screen,"Wiadomości klientów"));
     }
-    @Test public void administratorSeesFinanceNavigation() {
+    @Test public void administratorSeesFinanceNavigation() throws Exception {
         MainActivity activity=open("admin");
         View screen=activity.findViewById(android.R.id.content);
         assertFalse("Search Console was withdrawn",shows(screen,"Google / SEO"));
         assertTrue("AI knowledge must remain",shows(screen,"AI — Wiedza"));
         assertTrue(shows(screen,"Statystyki najmu"));
         assertTrue(shows(screen,"Pozostałe koszty"));
+        Method method=MainActivity.class.getDeclaredMethod("reservationStatsPage");
+        method.setAccessible(true);
+        method.invoke(activity);
+        assertTrue(shows(activity.findViewById(android.R.id.content),"Pobierz PDF"));
     }
 }
