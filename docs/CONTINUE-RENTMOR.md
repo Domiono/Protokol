@@ -6,6 +6,8 @@ Zmiana zbiera wyłącznie zdjęcia usuwanej oferty, inicjalizuje listy odrębnie
 
 Test regresyjny w `scripts/test_rental_api.py`: usunięcie pierwszej i ostatniej referencji, odmowa asystentowi, brak ingerencji poza katalogiem lub w pliki niebędące obrazami, nieudane usunięcie po udanym zapisie zdjęcia w jednej paczce. Pełny lokalny test HTTP niedostępny: brak checkout repo i DNS GitHuba w kontenerze. CI i PR: do potwierdzenia. Ryzyko: sprzątanie best-effort, plik może pozostać przy błędzie systemu plików; historyczne pliki i publikacja poza zakresem. PRODUKCJA NIEZMIENIONA.
 
+Izolowany lokalny test przeniesionego fragmentu PHP: składnia, sprzątanie zdjęć i ochrona wcześniejszego uploadu zaliczone; nie zastępuje testu HTTP. Pierwsze CI: kalendarz i bezpieczeństwo zaliczone; edytor ofert odrzucił wcześniejszy test statyczny, który utożsamiał inicjalizację pustej listy z zapisem pliku. Zmieniono asercję na sprawdzenie obu walidacji przed rzeczywistym zapisem zdjęcia; ponowne CI do potwierdzenia. [PR #179](https://github.com/Domiono/Protokol/pull/179).
+
 # 15.12.2026 — poprawki R-01/R-02 NA PRODUKCJI; stały proces GitHub Actions gotowy
 
 PR #175 i #176 są scalone. Wcześniejsze jednorazowe [wdrożenie #49507720944](https://github.com/Domiono/Protokol/actions/runs/49507720944) zakończyło się sukcesem 15.12.2026 ok. 10:27 czasu polskiego: prywatny backup, zapis i odczyt zwrotny `protocol_sync.php`, publiczna odpowiedź API 401 oraz SHA256 wdrożonego pliku `298803612aa5e50a2e05407a18ee3da119c7ff1a07902328c9a2734ea1573b69`. Nie publikowano nowego APK, nie zmieniano cen ani danych klientów.
