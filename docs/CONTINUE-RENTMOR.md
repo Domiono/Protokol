@@ -1,3 +1,11 @@
+# 21.12.2026 — R-03: sprzątanie zdjęć po usunięciu oferty Android (DRAFT, BEZ WDROŻENIA)
+
+Potwierdzono w `server/protocol_sync.php`: `product_delete` usuwa wpis, lecz nie zbiera nazw jego zdjęć. Dodatkowo listy plików były inicjalizowane tylko w gałęzi zapisu oferty; nieudane usunięcie w tej samej paczce synchronizacji mogło usunąć zdjęcia wcześniej skutecznie zapisanej oferty.
+
+Zmiana zbiera wyłącznie zdjęcia usuwanej oferty, inicjalizuje listy odrębnie dla każdej operacji i korzysta z istniejącego sprzątania pod blokadą katalogu po udanym atomowym zapisie. Chroni wspólne zdjęcia i ogranicza kasowanie do prostych nazw obrazów JPG/JPEG, PNG, WebP i GIF w uploads. Nie skanuje historycznych osieroconych plików, nie migruje danych ani nie zmienia uprawnień, cen czy APK.
+
+Test regresyjny w `scripts/test_rental_api.py`: usunięcie pierwszej i ostatniej referencji, odmowa asystentowi, brak ingerencji poza katalogiem lub w pliki niebędące obrazami, nieudane usunięcie po udanym zapisie zdjęcia w jednej paczce. Pełny lokalny test HTTP niedostępny: brak checkout repo i DNS GitHuba w kontenerze. CI i PR: do potwierdzenia. Ryzyko: sprzątanie best-effort, plik może pozostać przy błędzie systemu plików; historyczne pliki i publikacja poza zakresem. PRODUKCJA NIEZMIENIONA.
+
 # 15.12.2026 — poprawki R-01/R-02 NA PRODUKCJI; stały proces GitHub Actions gotowy
 
 PR #175 i #176 są scalone. Wcześniejsze jednorazowe [wdrożenie #49507720944](https://github.com/Domiono/Protokol/actions/runs/49507720944) zakończyło się sukcesem 15.12.2026 ok. 10:27 czasu polskiego: prywatny backup, zapis i odczyt zwrotny `protocol_sync.php`, publiczna odpowiedź API 401 oraz SHA256 wdrożonego pliku `298803612aa5e50a2e05407a18ee3da119c7ff1a07902328c9a2734ea1573b69`. Nie publikowano nowego APK, nie zmieniano cen ani danych klientów.
