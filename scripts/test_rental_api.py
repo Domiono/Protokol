@@ -103,6 +103,28 @@ with tempfile.TemporaryDirectory() as td:
   assert shared.is_file(), 'Do not delete a photo referenced by another offer'
   assert call(edit_photo('photo-b',[]))['results'][0]['ok']
   assert not shared.exists(), 'Unreferenced photo should be deleted after commit'
+  # Deleting offers must remove only their unreferenced images after catalogue commit.
+  shared=uploads/'delete-shared.jpg';shared.write_bytes(b'shared')
+  exclusive=uploads/'delete-exclusive.png';exclusive.write_bytes(b'exclusive')
+  outside=p/'outside.jpg';outside.write_bytes(b'outside')
+  protected=uploads/'.htaccess';protected.write_bytes(b'protected')
+  catalog=json.loads((p/'data.json').read_text())
+  catalog.extend([
+      {'id':'delete-a','name':'Delete A','images':[shared.name,exclusive.name,'../outside.jpg',protected.name],'price':80},
+      {'id':'delete-b','name':'Delete B','images':[shared.name],'price':80}
+  ])
+  (p/'data.json').write_text(json.dumps(catalog))
+  before=(p/'data.json').read_bytes()
+  assert not call({'action':'product_delete','product_id':'delete-a'},role='assistant')['results'][0]['ok']
+  assert (p/'data.json').read_bytes()==before and exclusive.is_file() and shared.is_file()
+  assert call({'action':'product_delete','product_id':'delete-a'})['results'][0]['ok']
+  assert not exclusive.exists() and shared.is_file(), 'Delete must preserve shared images only'
+  assert outside.is_file() and protected.is_file(), 'Delete touched a non-image or outside uploads'
+  assert not any(item['id']=='delete-a' for item in json.loads((p/'data.json').read_text()))
+  assert call({'action':'product_delete','product_id':'delete-b'})['results'][0]['ok']
+  assert not shared.exists(), 'Last reference deleted but file remained'
+  assert not call({'action':'product_delete','product_id':'delete-b'})['results'][0]['ok']
+  protected.unlink()
   # Photo uploads must be all-or-nothing: invalid files must not save a partial offer.
   tiny_png='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScL/nwAAAABJRU5ErkJggg=='
   before=(p/'data.json').read_bytes()
@@ -127,6 +149,19 @@ with tempfile.TemporaryDirectory() as td:
   rejected=call(dict(photo_offer,product_id=saved['id'],keep_images=[],photos_base64=['invalid']))['results'][0]
   assert not rejected['ok'] and (p/'data.json').read_bytes()==before
   assert (uploads/gallery['images'][0]).is_file(), 'Rejected edit deleted existing photo'
+  # A failed delete later in the same HTTP batch must not roll back an earlier
+  # successful upload. The per-operation file lists must never leak across operations.
+  batch=[
+      dict(photo_offer,op_id='batch-new-photo',photos_base64=[tiny_png]),
+      {'action':'product_delete','op_id':'batch-missing-delete','product_id':'nonexistent-product'}
+  ]
+  req=urllib.request.Request('http://127.0.0.1:18723/protocol_sync.php',data=json.dumps({'operations':batch}).encode(),headers={'Cookie':'rm_protocol_device=test-admin','Content-Type':'application/json','X-RentMor-Sync':'1'})
+  results=json.load(urllib.request.urlopen(req))['results']
+  assert results[0]['ok'] and not results[1]['ok'], results
+  batch_gallery=next(item for item in json.loads((p/'data.json').read_text()) if item['id']==results[0]['id'])
+  assert len(batch_gallery['images'])==1 and (uploads/batch_gallery['images'][0]).is_file(), 'Failed delete removed a previously committed image'
+  assert call({'action':'product_delete','product_id':results[0]['id']})['results'][0]['ok']
+  assert not (uploads/batch_gallery['images'][0]).exists()
   assert json.loads((p/'protocols.json').read_text())==[]
   assert not call({'action':'equipment_add','name':'Assistant-only'},role='assistant')['results'][0]['ok']
   try:urllib.request.urlopen('http://127.0.0.1:18723/rental_equipment_names.php')
