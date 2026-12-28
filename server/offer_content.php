@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/rental_offer_details.php';
+require_once __DIR__ . '/booking_options_admin.php';
 
 function rm_offer_fields(): array {
     return ['title'=>'Nagłówek dodatkowego opisu', 'intro'=>'Dodatkowy opis, zastosowania i ograniczenia',
@@ -21,11 +22,8 @@ function rm_offer_defaults(array $product): array {
     $base['related_note']='Dostępność każdego urządzenia potwierdzamy osobno podczas rezerwacji.';
     $base['rules_label']='Zasady wynajmu, kaucji i zwrotu sprzętu';
     $base['price_note']='';
-    $name=strtolower((string)($product['name']??''));
-    if (str_contains($name,'szlifierka do betonu') && str_contains($name,'250')) {
-        $format=static fn($v)=>rtrim(rtrim(number_format($v,2,',',''),'0'),',');
-        $price=(float)($product['price']??0);
-        $base['price_note']='Koszt wynajmu: sama szlifierka '.$format($price).' zł/doba; z odkurzaczem '.$format($price+30).' zł/doba (odkurzacz +30 zł/doba). Zużycie tarczy do betonu dodatkowo: 40 zł za każde rozpoczęte 0,5 mm. Kaucja jest podana poniżej.';
+    if (($product['id']??'') === '6abd5dfc9d518') {
+        $base['price_note']='Aktualne stawki dodatków znajdziesz w sekcji „Dodatki do rezerwacji”. Kaucja jest podana poniżej.';
     }
     return $base;
 }
@@ -76,15 +74,16 @@ function rm_save_offer_content(array $old, array $input): array {
 function rm_offer_for_editor(array $p): array {
     $p['offer_revision']=rm_offer_revision($p);
     $p['offer_content']=rm_offer_content($p);
-    return $p;
+    return array_replace($p, rm_booking_option_editor($p));
 }
 function rm_render_offer_content(array $product,bool $manual=true): string {
+    $options = rm_render_booking_options($product);
     // Unknown offers keep their historical empty extension unless explicitly edited.
-    if (!isset($product['offer_content']) && rentmor_default_offer($product)===[]) return '';
+    if (!isset($product['offer_content']) && rentmor_default_offer($product)===[]) return $options;
     $o=rm_offer_content($product);
     $e=static fn($s)=>htmlspecialchars((string)$s,ENT_QUOTES,'UTF-8');
     $p=static fn($s)=>nl2br($e($s));
-    $html='<section class="mt-8 border-t border-gray-200 pt-6" data-rentmor-offer-details="'.$e($product['id']??'').'">';
+    $html=$options.'<section class="mt-8 border-t border-gray-200 pt-6" data-rentmor-offer-details="'.$e($product['id']??'').'">';
     if($o['title']!=='')$html.='<h2 class="text-xl sm:text-2xl font-bold mb-4">'.$e($o['title']).'</h2>';
     if($o['intro']!=='')$html.='<p class="mb-5">'.$p($o['intro']).'</p>';
     foreach($o['questions'] as $r)$html.='<h3 class="text-lg font-bold mt-5 mb-2">'.$e($r['question']).'</h3><p class="mb-4">'.$p($r['answer']).'</p>';

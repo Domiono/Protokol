@@ -3,9 +3,9 @@ declare(strict_types=1);
 require __DIR__.'/../server/offer_content.php';
 function check($ok,$why){if(!$ok)throw new RuntimeException($why);}
 function rejects(callable $call){try{$call();}catch(InvalidArgumentException $e){return;}throw new RuntimeException('Invalid content accepted');}
-$p=['id'=>'fixture','name'=>'Szlifierka do betonu i posadzek 250mm','price'=>130];
+$p=['id'=>'6abd5dfc9d518','name'=>'Szlifierka do betonu i posadzek 250mm','price'=>130];
 $before=rm_offer_for_editor($p);
-check(str_contains($before['offer_content']['price_note'],'160 zł/doba'),'Price default');
+check(str_contains($before['offer_content']['price_note'],'Dodatki do rezerwacji'),'Price summary points to structured options');
 check(count($before['offer_content']['questions'])===5,'Existing FAQs imported');
 check(str_contains($before['offer_content']['booking_text'],'16:00 do 16:00'),'Rental period retained');
 $input=$before;
@@ -38,5 +38,48 @@ $new=rm_offer_for_editor([]);$new['offer_content']['intro']='Nowa oferta';check(
 $source=file_get_contents(__DIR__.'/../server/protocol_sync.php');
 check(strpos($source,"if ($"."role !== 'admin')",strpos($source,"if ($"."action === 'product_save'"))<strpos($source,'rm_save_offer_content($old,$op)'),'Admin check before save');
 check(strpos($source,'rm_save_offer_content($old,$op)')<strpos($source,'$newPhotoFiles=[]'),'Validation before photo writes');
-check(str_contains($source,"array_replace($"."old,$"."item,$"."offerContent)"),'Unknown product properties preserved');
+check(str_contains($source,"array_replace($"."old,$"."item,$"."offerContent,$"."bookingOptions)"),'Unknown product properties preserved');
 echo "PASS: full offer defaults, CRUD, shared values, concurrency, legacy clients, escaping, links, limits, new offers and integration\n";
+
+$chaser = ['id'=>'6ab6cfbd73d86', 'name'=>'Bruzdownica Stalco', 'price'=>70, 'deposit'=>200];
+$fields = rm_booking_option_editor($chaser);
+check($fields['booking_options'][0]['amount'] === 100, 'Existing rate prefilled');
+$fields['booking_options'][0]['amount'] = '115,50';
+$updated = array_replace($chaser, rm_save_booking_options($chaser, $fields));
+$public = rm_booking_public_product($updated + ['price_pln_per_day'=>70,'deposit_pln'=>200], ['products'=>[]]);
+check($public['options'][0]['set_rate'] === 115.5, 'Booking price from saved catalogue');
+check(str_contains(rentmor_offer_details($updated), '115,5 zł/doba za zestaw'), 'Offer uses edited price');
+check(!str_contains(rentmor_offer_details($updated), '100 zł'), 'Old set rate gone in structured display');
+check(rm_save_booking_options($updated, []) === [], 'Old clients keep existing add-ons');
+rejects(fn()=>rm_save_booking_options($updated, $fields));
+$cleared = array_replace($updated, rm_save_booking_options($updated, ['booking_options_revision'=>rm_booking_option_revision($updated)]));
+check(rm_booking_option_config($cleared) === [], 'Remove all options without resurrecting default prices');
+$newOptions = ['booking_options_revision'=>rm_booking_option_revision([]),
+    'booking_options'=>[['label'=>'Worek <test>', 'mode'=>'unit', 'amount'=>'6.50']]];
+$created = rm_save_booking_options([], $newOptions);
+check($created['booking_options'][0]['amount'] === 6.5 && $created['booking_options'][0]['id'] !== '',
+    'New offer creates its own option and ID');
+check(str_contains(rentmor_offer_details($created), 'Worek &lt;test&gt;'), 'Option label escaped');
+$bad = $newOptions;
+$bad['booking_options'][0]['amount'] = '6.501';
+rejects(fn()=>rm_save_booking_options([], $bad));
+$bad['booking_options'][0]['mode'] = 'linked';
+rejects(fn()=>rm_save_booking_options([], $bad));
+$double = $fields;
+$double['booking_options'][] = ['label'=>'Drugi zestaw', 'mode'=>'bundle', 'amount'=>'125'];
+rejects(fn()=>rm_save_booking_options($chaser, $double));
+$description = "Dwie tarcze do pracy\r\n\r\nZestaw: Bruzdownica z odkurzaczem 100 zł za dobę. \n\r\nMożliwość dokupienia tarcz diamentowych firmy Stalco - 25 zł za tarczę.\nOpis zastosowania";
+$clean = rm_booking_remove_legacy_price_text($chaser, $description);
+check(!str_contains($clean, '100 zł') && !str_contains($clean, '25 zł') && str_contains($clean, 'Opis zastosowania'),
+    'Remove recognised legacy amounts without removing description');
+check(rm_booking_remove_legacy_price_text(['id'=>'other'], $description) === $description,
+    'Leave custom descriptions alone');
+$washer = "Cena 160 zł / doba\r\n\r\n&gt; Z zestawem do mycia kostki - przystawka T-racer 30cm. \r\n\r\n- Cena 210 zł / doba";
+$cleanWasher = rm_booking_remove_legacy_price_text(['id'=>'6939555d972d7'], $washer);
+check(str_contains($cleanWasher, '160 zł') && !str_contains($cleanWasher, '210 zł') && str_contains($cleanWasher, 'T-racer 30cm'),
+    'Only remove the legacy T-Racer price after the accessory heading and blank line');
+$linkedProduct = ['id'=>'69384693e2cb9'];
+$linked = rm_save_booking_options($linkedProduct, rm_booking_option_editor($linkedProduct));
+$warehouse = ['products'=>[['id'=>'69385df56774a','name'=>'Zestaw żyrafa z odkurzaczem','price_pln_per_day'=>105,'deposit_pln'=>300]]];
+check(rm_booking_options($linkedProduct + $linked, $warehouse)[0]['set_rate'] === 105, 'Linked kit reads live price from kit offer');
+echo "PASS: options pricing, legacy defaults, new offers, validation, clearing, linked kits and public display\n";

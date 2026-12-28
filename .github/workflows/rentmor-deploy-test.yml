@@ -1,0 +1,34 @@
+name: Test reusable RentMor deploy mechanism
+
+on:
+  push:
+    branches: [release/permanent-github-deploy-20261215]
+    paths:
+      - deployment/rentmor-publish/**
+      - .github/workflows/booking-deploy.yml
+      - .github/workflows/rentmor-deploy-test.yml
+  pull_request:
+    branches: [main]
+    paths:
+      - deployment/rentmor-publish/**
+      - .github/workflows/booking-deploy.yml
+      - .github/workflows/rentmor-deploy-test.yml
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate publisher Python and exact reviewed Git patch
+        run: |
+          python3 -m py_compile deployment/rentmor-publish/publish.py
+          python3 deployment/rentmor-publish/publish.py --check-only --release-id rentmor-sync-fixes-20261215
+      - name: Check source and public-repository safety
+        run: |
+          php -l server/protocol_sync.php
+          python3 scripts/assert_github_test_only.py

@@ -54,7 +54,7 @@ try{
         $items=rm_booking_list(rm_rental_file('reservations.json'));
         $assets=rm_read_assets();
         $in=rm_booking_apply_request_options($in,$catalogue,$items,$assets);
-        foreach($catalogue['products'] as &$product)unset($product['id']);unset($product);
+        foreach($catalogue['products'] as &$product)unset($product['id'],$product['booking_options']);unset($product);
         $out=rm_mortii_request($dir,$in,$id,rm_booking_schedule_read($dir),$catalogue,$items,$assets);
         require_once __DIR__.'/push_bridge.php';
         rm_push_notify_new_message('mortii_'.$id);
