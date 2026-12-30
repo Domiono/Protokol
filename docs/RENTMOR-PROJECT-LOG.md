@@ -1,6 +1,20 @@
+# 30.12.2026 — układ ceny i historia opisu szlifierki • bez publikacji strony i APK
+
+Do głównej gałęzi trafił układ ceny i kaucji z [#171](https://github.com/Domiono/Protokol/pull/171) ([63c74a4](https://github.com/Domiono/Protokol/commit/63c74a4c42633f760ad63e0048b9879e10d450e9)). W [#173](https://github.com/Domiono/Protokol/pull/173) zachowano historię zmiany opisu szlifierki, która trafiła na stronę 3 grudnia. Nie uruchomiono ponownie skryptów publikujących. Obie gałęzie przeszły po 4 kontrole przed połączeniem dzienników ([#171](https://github.com/Domiono/Protokol/pull/171) – [testy operacji najmu](https://github.com/Domiono/Protokol/actions/runs/52255919772), [#173](https://github.com/Domiono/Protokol/pull/173) – [testy operacji najmu](https://github.com/Domiono/Protokol/actions/runs/52479072593)). Wersja Androida pozostaje 1.7.40 (55).
+
 # 29.12.2026 — agent: synchronizacja PR #173 z main, BEZ WDROŻENIA
 
 PR #173 dokumentuje historyczną korektę tekstu oferty szlifierki z 03.12.2026. Usunięto konflikt dwóch dzienników, zachowując wpisy obu gałęzi i niezmienione cztery pliki wcześniejszego mechanizmu korekty. Lokalnie zweryfikowano zgodność blob SHA `copy.php` i `test.php` z gałęzią, składnię obu plików oraz test `COPY_ONLY_TESTS_PASSED` na fikcyjnym katalogu. Pełny checkout i testy integracyjne lokalnie niedostępne; nowe CI do potwierdzenia. Nie uruchamiano `publish.py` ani `remote.php`, nie zmieniano cen, katalogu produkcyjnego, APK ani workflowów wdrożeniowych. PR pozostaje draft; nie ponawiać historycznej publikacji. [PR #173](https://github.com/Domiono/Protokol/pull/173).
+
+# 28.12.2026 — PR #171: synchronizacja poprawki układu ceny, BEZ WDROŻENIA
+
+Zachowano CSS z PR #171 oraz wszystkie nowsze wpisy main, bez zmian cen i APK. Dodano samodzielny test regresyjny `python3 scripts/test_offer_price_layout.py` (Playwright/Chromium, fikcyjny HTML, bez sieci). Lokalnie na izolowanym fragmencie CSS: bez reguły błąd przy 768 px, z regułą zaliczone 320, 390, 768, 980 i 1280 px. Pełnego checkoutu ani testu rzeczywistej strony w tym przebiegu nie wykonano. Test nie jest podpięty do CI; standardowe CI nowego commitu do potwierdzenia. [PR #171](https://github.com/Domiono/Protokol/pull/171) pozostaje draft. Produkcja, prywatne kopie i dane niezmienione.
+
+# 02.12.2026 — cena i kaucja na kartach ofert w układzie komputerowym
+
+CSS wspólnego szablonu kart sprzętu zapobiega ściskaniu bloku ceny po wstawieniu formularza Mortii. Stawka, etykieta „/ doba” i kaucja nie łamią się przy szerokości komputerowej; układ mobilny bez zmian. Nie zmieniano kwot, formularza, danych ani APK (ostatnia wersja Android 1.7.39 / 54).
+
+Lokalny Chromium na kopii HTML oferty Bosch GWS 2200 z publicznym CSS i Mortii: odtworzono błąd przy 980 px, sprawdzono poprawkę przy 768, 980, 1280, 390 i 320 px. Bez wysyłania rezerwacji. Draft PR z gałęzi `codex/offer-price-desktop-20261202`; numer, CI i publikacja do potwierdzenia. Brak zmian na hostingu i brak synchronizacji prywatnych kopii.
 
 # 15.12.2026 — poprawki R-01/R-02 NA PRODUKCJI; stały proces GitHub Actions gotowy
 
