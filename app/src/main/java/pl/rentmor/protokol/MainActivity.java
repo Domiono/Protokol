@@ -613,6 +613,7 @@ public class MainActivity extends Activity {
     }
 
     private void sitePage() {
+        protocolBackAction=null;
         if(!isAdmin()){toast("Ofertą RentMor.pl może zarządzać tylko administrator.");showHome();return;}
         root.removeAllViews(); root.setPadding(18,16,18,18);
         TextView h=new TextView(this);h.setText("STRONA RENTMOR");h.setTextSize(25);h.setTypeface(null,1);h.setTextColor(0xff172235);root.addView(h);
@@ -827,6 +828,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=7;parent.addView(card,lp);
     }
     private void siteProductsPage() {
+        protocolBackAction=null;
         if(!isAdmin()){toast("Ofertą RentMor.pl może zarządzać tylko administrator.");showHome();return;}
         root.removeAllViews();TextView h=new TextView(this);h.setText("LISTA SPRZĘTU NA STRONIE");h.setTextSize(22);h.setTypeface(null,1);h.setTextColor(0xff172235);root.addView(h);
         LinearLayout list=new LinearLayout(this);list.setOrientation(1);root.addView(list);
@@ -949,7 +951,18 @@ public class MainActivity extends Activity {
             }
             public void onNothingSelected(android.widget.AdapterView<?> p){}
         });
-        addButton("ANULUJ / WRÓĆ",()->{stopFormAutosave();clearProductPhotoDraft();sitePage();});
+        Runnable exitOffer=()->confirmProductDraftDiscard(this,()->{
+            stopFormAutosave();clearProductPhotoDraft();sitePage();
+        });
+        protocolBackAction=exitOffer;
+        addButton("ANULUJ / WRÓĆ",exitOffer);
+    }
+
+    static void confirmProductDraftDiscard(Activity activity,Runnable discard){
+        new AlertDialog.Builder(activity).setTitle("Opuścić formularz oferty?")
+            .setMessage("Odrzucić niezapisane zmiany i robocze zdjęcia?")
+            .setNegativeButton("Zostań",null)
+            .setPositiveButton("Odrzuć",(d,w)->discard.run()).show();
     }
     private LinearLayout productSection(String title,String subtitle){
         LinearLayout section=new LinearLayout(this);section.setOrientation(1);section.setPadding(14,12,14,14);section.setBackground(roundBg(Color.WHITE,15));

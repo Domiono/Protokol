@@ -1,3 +1,9 @@
+# 30.12.2026 — R-05: ochrona szkicu oferty przy wychodzeniu z edytora (DRAFT, BEZ WDROŻENIA)
+
+W `MainActivity.productForm` przycisk ANULUJ / WRÓĆ natychmiast zatrzymywał autozapis i usuwał lokalny szkic; systemowy Wstecz omijał tę ścieżkę i wracał do menu bez spójnej obsługi edytora. Oba wejścia korzystają teraz z jednego potwierdzenia: Zostań zachowuje formularz, zdjęcia i autozapis, Odrzuć zatrzymuje oczekujący zapis i usuwa szkic tak jak wcześniej przy świadomym anulowaniu. Po przejściu do listy/menu strony akcja Wstecz jest resetowana. Bez zmiany cen, API, logowania ani wersji APK.
+
+Regresja `ProductDraftExitTest` (Robolectric): zachowanie szkicu i kolejnych edycji po odmowie/zamknięciu potwierdzenia oraz brak odtworzenia odrzuconego szkicu przez opóźniony autozapis. Lokalnego Android/Gradle nie uruchomiono: brak checkout, Gradle i dostępu DNS do GitHuba w kontenerze. Wynik CI i numer draft PR do potwierdzenia. Test nie zastępuje testu na fizycznym telefonie. Nie obejmuje innych ścieżek utraty szkicu ani obsługi błędów zdjęć (R-02). Produkcja bez zmian.
+
 # 15.12.2026 — poprawki R-01/R-02 NA PRODUKCJI; stały proces GitHub Actions gotowy
 
 PR #175 i #176 są scalone. Wcześniejsze jednorazowe [wdrożenie #49507720944](https://github.com/Domiono/Protokol/actions/runs/49507720944) zakończyło się sukcesem 15.12.2026 ok. 10:27 czasu polskiego: prywatny backup, zapis i odczyt zwrotny `protocol_sync.php`, publiczna odpowiedź API 401 oraz SHA256 wdrożonego pliku `298803612aa5e50a2e05407a18ee3da119c7ff1a07902328c9a2734ea1573b69`. Nie publikowano nowego APK, nie zmieniano cen ani danych klientów.
