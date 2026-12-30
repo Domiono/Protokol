@@ -1,3 +1,19 @@
+# 30.12.2026 — statystyki najmu w PDF • bez publikacji strony i APK
+
+Historia korekty opisu szlifierki jest już w [#173](https://github.com/Domiono/Protokol/pull/173) ([3bf3f27](https://github.com/Domiono/Protokol/commit/3bf3f274f90d34eacee80b5d97f39f57ddd631c2)). Dołączono wpisy z [#174](https://github.com/Domiono/Protokol/pull/174) o eksporcie statystyk do PDF. Kod tej poprawki przeszedł 4 kontrole przed połączeniem dzienników, w tym [testy operacji najmu](https://github.com/Domiono/Protokol/actions/runs/49774882667). Wersja w kodzie to 1.7.41 (56). Do sprawdzenia na urządzeniu pozostają zapis i udostępnianie PDF.
+
+# 16.12.2026 — synchronizacja PR #174 z main (bez wdrożenia)
+
+Zachowano historię obu gałęzi. Testy poprzedniego commitu: 4/4 CI; testy po synchronizacji do potwierdzenia. Bez publikacji APK i zmian produkcji.
+
+# 04.12.2026 — PDF ze statystykami najmu w Androidzie
+
+Na ekranie **Statystyki najmu** dodano przycisk **Pobierz PDF** dla administratora. Domyślnie zaznacza bieżący miesiąc. Wybór całego roku lub pojedynczych miesięcy z kilku lat tworzy jeden plik w **Pobrane / RentMor** z opcją udostępnienia. PDF zawiera podsumowanie i rozbicie miesięczne, liczbę rozliczeń i dób, przychód, straty, koszty bieżące, zakupy i wynik. Pokazuje koszty bez wskazanego sprzętu, sprzęt z zerową liczbą rozliczeń oraz użycie poszczególnych urządzeń w zestawach. Kwoty wspólnych rezerwacji są wykazane przy zestawie. Dokument zawiera zbiorcze dane i nazwy sprzętu.
+
+Przychód i straty są przypisane według daty rozliczenia, koszty według daty wydatku. Kwoty i liczenie dni korzystają z istniejącej analityki aplikacji. Kompilacja nowych klas z Android SDK 35 i osiem testów JVM na fikcyjnych danych zaliczone. Zaliczone cztery kontrole GitHuba, w tym [testy operacji najmu](https://github.com/Domiono/Protokol/actions/runs/47290918150) i [testy edytora ofert](https://github.com/Domiono/Protokol/actions/runs/47290918207) z `testDebugUnitTest` i `assembleDebug`. W wynikach potwierdzono wybór niekolejnych miesięcy, łączenie okresów z różnych lat, wyliczenie kosztów, przypisanie kwot zestawów i dostęp administratora. Próba pobrania na emulatorze zatrzymała się na rozruchu systemu. Weryfikacja zapisu PDF na fizycznym telefonie do potwierdzenia.
+
+Zmiana w [PR #174](https://github.com/Domiono/Protokol/pull/174), commit kodu `767332ee7cac96c078a1c9736393fc581a43c9e8`. Właściciel zatwierdził wydanie Android 1.7.41 (56) na bazie wersji 1.7.40 (55). Wynik podpisanej kompilacji, publikacji instalatora i odczytu zwrotnego do potwierdzenia.
+
 # 30.12.2026 — układ ceny i historia opisu szlifierki • bez publikacji strony i APK
 
 Do głównej gałęzi trafił układ ceny i kaucji z [#171](https://github.com/Domiono/Protokol/pull/171) ([63c74a4](https://github.com/Domiono/Protokol/commit/63c74a4c42633f760ad63e0048b9879e10d450e9)). W [#173](https://github.com/Domiono/Protokol/pull/173) zachowano historię zmiany opisu szlifierki, która trafiła na stronę 3 grudnia. Nie uruchomiono ponownie skryptów publikujących. Obie gałęzie przeszły po 4 kontrole przed połączeniem dzienników ([#171](https://github.com/Domiono/Protokol/pull/171) – [testy operacji najmu](https://github.com/Domiono/Protokol/actions/runs/52255919772), [#173](https://github.com/Domiono/Protokol/pull/173) – [testy operacji najmu](https://github.com/Domiono/Protokol/actions/runs/52479072593)). Wersja Androida pozostaje 1.7.40 (55).

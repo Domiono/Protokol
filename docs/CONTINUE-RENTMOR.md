@@ -1,3 +1,17 @@
+# 30.12.2026 — statystyki najmu w PDF • bez publikacji strony i APK
+
+Historia korekty opisu szlifierki jest już w [#173](https://github.com/Domiono/Protokol/pull/173) ([3bf3f27](https://github.com/Domiono/Protokol/commit/3bf3f274f90d34eacee80b5d97f39f57ddd631c2)). Dołączono wpisy z [#174](https://github.com/Domiono/Protokol/pull/174) o eksporcie statystyk do PDF. Kod tej poprawki przeszedł 4 kontrole przed połączeniem dzienników, w tym [testy operacji najmu](https://github.com/Domiono/Protokol/actions/runs/49774882667). Wersja w kodzie to 1.7.41 (56). Do sprawdzenia na urządzeniu pozostają zapis i udostępnianie PDF.
+
+# 16.12.2026 — synchronizacja PR #174 z main (bez wdrożenia)
+
+Zachowano historię obu gałęzi. Testy poprzedniego commitu: 4/4 CI; testy po synchronizacji do potwierdzenia. Bez publikacji APK i zmian produkcji.
+
+# 04.12.2026 — PDF ze statystykami najmu w Androidzie
+
+W gałęzi `codex/rental-finance-pdf-20261204` administrator może wejść w **Statystyki najmu → Pobierz PDF**, wybrać miesiąc, pełny rok lub dowolne miesiące z kilku lat i zapisać jeden plik w **Pobrane / RentMor**. Przycisk **Udostępnij** otwiera systemowy wybór aplikacji. Raport korzysta z lokalnych danych finansowych, podaje przychód, koszty, wynik, najmy i doby według sprzętu oraz zestawów.
+
+Aktualizacja Android 1.7.41 (56), przygotowana w [PR #174](https://github.com/Domiono/Protokol/pull/174) na bazie wydania 1.7.40 (55). Kompilacja nowych klas i osiem testów obliczeń JVM zaliczone. Cztery kontrole GitHub Actions przeszły, w tym [pełne testy Androida, PHP i kompilacja debug](https://github.com/Domiono/Protokol/actions/runs/47290918150). Właściciel zatwierdził wydanie. Podpisany APK, publikacja oraz pobieranie PDF na fizycznym telefonie do potwierdzenia.
+
 # 30.12.2026 — układ ceny i historia opisu szlifierki • bez publikacji strony i APK
 
 Do głównej gałęzi trafił układ ceny i kaucji z [#171](https://github.com/Domiono/Protokol/pull/171) ([63c74a4](https://github.com/Domiono/Protokol/commit/63c74a4c42633f760ad63e0048b9879e10d450e9)). W [#173](https://github.com/Domiono/Protokol/pull/173) zachowano historię zmiany opisu szlifierki, która trafiła na stronę 3 grudnia. Nie uruchomiono ponownie skryptów publikujących. Obie gałęzie przeszły po 4 kontrole przed połączeniem dzienników ([#171](https://github.com/Domiono/Protokol/pull/171) – [testy operacji najmu](https://github.com/Domiono/Protokol/actions/runs/52255919772), [#173](https://github.com/Domiono/Protokol/pull/173) – [testy operacji najmu](https://github.com/Domiono/Protokol/actions/runs/52479072593)). Wersja Androida pozostaje 1.7.40 (55).
