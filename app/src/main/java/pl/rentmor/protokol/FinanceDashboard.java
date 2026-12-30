@@ -16,8 +16,14 @@ public final class FinanceDashboard {
     private final Context context;private final JSONArray rentals,expenses;private final LinearLayout root;
     private LocalDate to=LocalDate.now(),from=to.withDayOfMonth(1);private int grain=0;private boolean allHistory=false;
     private final boolean[] visible={true,true,true};private final int[] colors={0xff2563eb,0xffe4a000,0xff059669};
-    private static final Locale PL=new Locale("pl","PL");private final Runnable equipmentAction,costAction;
-    public FinanceDashboard(Context context,JSONArray rentals,JSONArray expenses,Runnable equipment,Runnable costs){this.context=context;this.rentals=rentals;this.expenses=expenses;equipmentAction=equipment;costAction=costs;root=column();render();}
+    private static final Locale PL=new Locale("pl","PL");private final Runnable equipmentAction,costAction,pdfAction;
+    public FinanceDashboard(Context context,JSONArray rentals,JSONArray expenses,Runnable equipment,Runnable costs){
+        this(context,rentals,expenses,equipment,costs,null);
+    }
+    FinanceDashboard(Context context,JSONArray rentals,JSONArray expenses,Runnable equipment,Runnable costs,Runnable pdf){
+        this.context=context;this.rentals=rentals;this.expenses=expenses;
+        equipmentAction=equipment;costAction=costs;pdfAction=pdf;root=column();render();
+    }
     public View view(){return root;}
     private int dp(float n){return Math.round(n*context.getResources().getDisplayMetrics().density);}
     private LinearLayout column(){LinearLayout l=new LinearLayout(context);l.setOrientation(1);return l;}
@@ -59,6 +65,7 @@ public final class FinanceDashboard {
         button(presets,"30 dni",false,()->{to=LocalDate.now();from=to.minusDays(29);grain=0;allHistory=false;render();});button(presets,"90 dni",false,()->{to=LocalDate.now();from=to.minusDays(89);grain=1;allHistory=false;render();});button(presets,"12 mies.",false,()->{to=LocalDate.now();from=to.withDayOfMonth(1).minusMonths(11);grain=2;allHistory=false;render();});button(presets,"Całość",allHistory,this::showAllHistory);
         LinearLayout dates=row(controls);button(dates,"Od: "+date(from),false,()->chooseDate(true));button(dates,"Do: "+date(to),false,()->chooseDate(false));
         LinearLayout navigation=row(controls);button(navigation,"‹ Poprzedni okres",false,()->shift(-1));button(navigation,"Następny okres ›",false,()->shift(1));
+        if(pdfAction!=null)button(row(controls),"Pobierz PDF",true,pdfAction);
         LinearLayout hero=card();hero.setBackground(bg(0xff172b43));text(hero,"WYNIK PO ZAPISANYCH KOSZTACH",11,0xffb8c7da,true);text(hero,money(report.result()),32,report.result()<0?0xfffda4af:0xfffacc15,true);
         long diff=report.result()-previous.result();
         if(allHistory)text(hero,"Cała zapisana historia • "+date(from)+" – "+date(to),13,Color.WHITE,false);

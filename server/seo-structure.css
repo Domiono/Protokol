@@ -24,3 +24,14 @@ body.bg-gray-50 a.text-gray-400{color:#475569!important}
 .rm-skip-link{position:fixed;top:-80px;left:12px;z-index:2147483646;padding:12px 16px;border:2px solid #facc15;border-radius:10px;background:#172337;color:#fff!important;font:700 16px/1.4 Arial,sans-serif;text-decoration:underline}
 .rm-skip-link:focus{top:12px;outline:3px solid #facc15;outline-offset:2px}
 
+
+/* Keep the offer price readable when the reservation form widens the title column. */
+@media (min-width:768px) {
+  .md\:flex-row:has(> div > h1#rentmor-main-heading) > div:first-child {
+    min-width:0;
+  }
+  .md\:flex-row:has(> div > h1#rentmor-main-heading) > div.items-end {
+    flex-shrink:0;
+    white-space:nowrap;
+  }
+}
