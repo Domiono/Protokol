@@ -1,8 +1,62 @@
+# 30.12.2026 — pięć poprawek RentMor w kodzie • bez publikacji strony i APK
+
+Na prośbę właściciela połączono prace dotyczące układu ceny i kaucji [#171](https://github.com/Domiono/Protokol/pull/171) ([63c74a4](https://github.com/Domiono/Protokol/commit/63c74a4c42633f760ad63e0048b9879e10d450e9)), historii korekty opisu szlifierki [#173](https://github.com/Domiono/Protokol/pull/173) ([3bf3f27](https://github.com/Domiono/Protokol/commit/3bf3f274f90d34eacee80b5d97f39f57ddd631c2)), statystyk PDF [#174](https://github.com/Domiono/Protokol/pull/174) ([cea123c](https://github.com/Domiono/Protokol/commit/cea123cb5f33a684475694af06ac053b096150f8)) i sprzątania zdjęć [#179](https://github.com/Domiono/Protokol/pull/179) ([a9e5cdd](https://github.com/Domiono/Protokol/commit/a9e5cdd8cc26e9f5ba35c5db6bc382703ea376f1)). W [#180](https://github.com/Domiono/Protokol/pull/180) połączono ochronę szkicu oferty z ekranem finansów w tym samym pliku MainActivity.java. Każda z pięciu osobnych gałęzi przeszła 4 kontrole GitHuba, w tym [testy operacji najmu](https://github.com/Domiono/Protokol/actions/runs/52711293017) z testem ProductDraftExitTest. Wynik dla połączonego kodu podają [kontrole PR #180](https://github.com/Domiono/Protokol/pull/180/checks) i [testy main](https://github.com/Domiono/Protokol/actions/workflows/test-rental-operations.yml?query=branch%3Amain).
+
+Android w kodzie ma wersję 1.7.41 (56). Przed wydaniem sprawdzić na urządzeniu zapis i udostępnienie PDF oraz wyjście z formularza ze zdjęciami przyciskiem i gestem Wstecz. Publikacja opisu z 3 grudnia pozostaje historyczna. Nie zmieniano cen, danych klientów ani prywatnych kopii na serwerze. Wpisy poniżej opisują kolejne etapy prac.
+
 # 30.12.2026 — R-05: ochrona szkicu oferty przy wychodzeniu z edytora (DRAFT, BEZ WDROŻENIA)
 
 W `MainActivity.productForm` przycisk ANULUJ / WRÓĆ natychmiast zatrzymywał autozapis i usuwał lokalny szkic; systemowy Wstecz omijał tę ścieżkę i wracał do menu bez spójnej obsługi edytora. Oba wejścia korzystają teraz z jednego potwierdzenia: Zostań zachowuje formularz, zdjęcia i autozapis, Odrzuć zatrzymuje oczekujący zapis i usuwa szkic tak jak wcześniej przy świadomym anulowaniu. Po przejściu do listy/menu strony akcja Wstecz jest resetowana. Bez zmiany cen, API, logowania ani wersji APK.
 
 Regresja `ProductDraftExitTest` (Robolectric): zachowanie szkicu i kolejnych edycji po odmowie/zamknięciu potwierdzenia oraz brak odtworzenia odrzuconego szkicu przez opóźniony autozapis. Lokalnego Android/Gradle nie uruchomiono: brak checkout, Gradle i dostępu DNS do GitHuba w kontenerze. Wynik CI i numer draft PR do potwierdzenia. Test nie zastępuje testu na fizycznym telefonie. Nie obejmuje innych ścieżek utraty szkicu ani obsługi błędów zdjęć (R-02). Produkcja bez zmian.
+
+# 30.12.2026 — sprzątanie zdjęć ofert • bez publikacji strony i APK
+
+Eksport PDF trafił do [#174](https://github.com/Domiono/Protokol/pull/174) ([cea123c](https://github.com/Domiono/Protokol/commit/cea123cb5f33a684475694af06ac053b096150f8)). Poprawka R-03 w [#179](https://github.com/Domiono/Protokol/pull/179) przeszła 4 kontrole przed połączeniem dzienników, w tym [testy operacji najmu](https://github.com/Domiono/Protokol/actions/runs/50763911083) z testem API. Zmiana dotyczy przyszłych operacji przy usuwaniu ofert. Nie usuwano żadnych plików na hostingu. Android pozostaje w kodzie w wersji 1.7.41 (56).
+
+# 21.12.2026 — R-03: sprzątanie zdjęć po usunięciu oferty Android (DRAFT, BEZ WDROŻENIA)
+
+Potwierdzono w `server/protocol_sync.php`: `product_delete` usuwa wpis, lecz nie zbiera nazw jego zdjęć. Dodatkowo listy plików były inicjalizowane tylko w gałęzi zapisu oferty; nieudane usunięcie w tej samej paczce synchronizacji mogło usunąć zdjęcia wcześniej skutecznie zapisanej oferty.
+
+Zmiana zbiera wyłącznie zdjęcia usuwanej oferty, inicjalizuje listy odrębnie dla każdej operacji i korzysta z istniejącego sprzątania pod blokadą katalogu po udanym atomowym zapisie. Chroni wspólne zdjęcia i ogranicza kasowanie do prostych nazw obrazów JPG/JPEG, PNG, WebP i GIF w uploads. Nie skanuje historycznych osieroconych plików, nie migruje danych ani nie zmienia uprawnień, cen czy APK.
+
+Test regresyjny w `scripts/test_rental_api.py`: usunięcie pierwszej i ostatniej referencji, odmowa asystentowi, brak ingerencji poza katalogiem lub w pliki niebędące obrazami, nieudane usunięcie po udanym zapisie zdjęcia w jednej paczce. Pełny lokalny test HTTP niedostępny: brak checkout repo i DNS GitHuba w kontenerze. CI i PR: do potwierdzenia. Ryzyko: sprzątanie best-effort, plik może pozostać przy błędzie systemu plików; historyczne pliki i publikacja poza zakresem. PRODUKCJA NIEZMIENIONA.
+
+Izolowany lokalny test przeniesionego fragmentu PHP: składnia, sprzątanie zdjęć i ochrona wcześniejszego uploadu zaliczone; nie zastępuje testu HTTP. Pierwsze CI: kalendarz i bezpieczeństwo zaliczone; edytor ofert odrzucił wcześniejszy test statyczny, który utożsamiał inicjalizację pustej listy z zapisem pliku. Zmieniono asercję na sprawdzenie obu walidacji przed rzeczywistym zapisem zdjęcia; ponowne CI do potwierdzenia. [PR #179](https://github.com/Domiono/Protokol/pull/179).
+
+# 30.12.2026 — statystyki najmu w PDF • bez publikacji strony i APK
+
+Historia korekty opisu szlifierki jest już w [#173](https://github.com/Domiono/Protokol/pull/173) ([3bf3f27](https://github.com/Domiono/Protokol/commit/3bf3f274f90d34eacee80b5d97f39f57ddd631c2)). Dołączono wpisy z [#174](https://github.com/Domiono/Protokol/pull/174) o eksporcie statystyk do PDF. Kod tej poprawki przeszedł 4 kontrole przed połączeniem dzienników, w tym [testy operacji najmu](https://github.com/Domiono/Protokol/actions/runs/49774882667). Wersja w kodzie to 1.7.41 (56). Do sprawdzenia na urządzeniu pozostają zapis i udostępnianie PDF.
+
+# 16.12.2026 — synchronizacja PR #174 z main (bez wdrożenia)
+
+Zachowano historię obu gałęzi. Testy poprzedniego commitu: 4/4 CI; testy po synchronizacji do potwierdzenia. Bez publikacji APK i zmian produkcji.
+
+# 04.12.2026 — PDF ze statystykami najmu w Androidzie
+
+Na ekranie **Statystyki najmu** dodano przycisk **Pobierz PDF** dla administratora. Domyślnie zaznacza bieżący miesiąc. Wybór całego roku lub pojedynczych miesięcy z kilku lat tworzy jeden plik w **Pobrane / RentMor** z opcją udostępnienia. PDF zawiera podsumowanie i rozbicie miesięczne, liczbę rozliczeń i dób, przychód, straty, koszty bieżące, zakupy i wynik. Pokazuje koszty bez wskazanego sprzętu, sprzęt z zerową liczbą rozliczeń oraz użycie poszczególnych urządzeń w zestawach. Kwoty wspólnych rezerwacji są wykazane przy zestawie. Dokument zawiera zbiorcze dane i nazwy sprzętu.
+
+Przychód i straty są przypisane według daty rozliczenia, koszty według daty wydatku. Kwoty i liczenie dni korzystają z istniejącej analityki aplikacji. Kompilacja nowych klas z Android SDK 35 i osiem testów JVM na fikcyjnych danych zaliczone. Zaliczone cztery kontrole GitHuba, w tym [testy operacji najmu](https://github.com/Domiono/Protokol/actions/runs/47290918150) i [testy edytora ofert](https://github.com/Domiono/Protokol/actions/runs/47290918207) z `testDebugUnitTest` i `assembleDebug`. W wynikach potwierdzono wybór niekolejnych miesięcy, łączenie okresów z różnych lat, wyliczenie kosztów, przypisanie kwot zestawów i dostęp administratora. Próba pobrania na emulatorze zatrzymała się na rozruchu systemu. Weryfikacja zapisu PDF na fizycznym telefonie do potwierdzenia.
+
+Zmiana w [PR #174](https://github.com/Domiono/Protokol/pull/174), commit kodu `767332ee7cac96c078a1c9736393fc581a43c9e8`. Właściciel zatwierdził wydanie Android 1.7.41 (56) na bazie wersji 1.7.40 (55). Wynik podpisanej kompilacji, publikacji instalatora i odczytu zwrotnego do potwierdzenia.
+
+# 30.12.2026 — układ ceny i historia opisu szlifierki • bez publikacji strony i APK
+
+Do głównej gałęzi trafił układ ceny i kaucji z [#171](https://github.com/Domiono/Protokol/pull/171) ([63c74a4](https://github.com/Domiono/Protokol/commit/63c74a4c42633f760ad63e0048b9879e10d450e9)). W [#173](https://github.com/Domiono/Protokol/pull/173) zachowano historię zmiany opisu szlifierki, która trafiła na stronę 3 grudnia. Nie uruchomiono ponownie skryptów publikujących. Obie gałęzie przeszły po 4 kontrole przed połączeniem dzienników ([#171](https://github.com/Domiono/Protokol/pull/171) – [testy operacji najmu](https://github.com/Domiono/Protokol/actions/runs/52255919772), [#173](https://github.com/Domiono/Protokol/pull/173) – [testy operacji najmu](https://github.com/Domiono/Protokol/actions/runs/52479072593)). Wersja Androida pozostaje 1.7.40 (55).
+
+# 29.12.2026 — agent: synchronizacja PR #173 z main, BEZ WDROŻENIA
+
+PR #173 dokumentuje historyczną korektę tekstu oferty szlifierki z 03.12.2026. Usunięto konflikt dwóch dzienników, zachowując wpisy obu gałęzi i niezmienione cztery pliki wcześniejszego mechanizmu korekty. Lokalnie zweryfikowano zgodność blob SHA `copy.php` i `test.php` z gałęzią, składnię obu plików oraz test `COPY_ONLY_TESTS_PASSED` na fikcyjnym katalogu. Pełny checkout i testy integracyjne lokalnie niedostępne; nowe CI do potwierdzenia. Nie uruchamiano `publish.py` ani `remote.php`, nie zmieniano cen, katalogu produkcyjnego, APK ani workflowów wdrożeniowych. PR pozostaje draft; nie ponawiać historycznej publikacji. [PR #173](https://github.com/Domiono/Protokol/pull/173).
+
+# 28.12.2026 — PR #171: synchronizacja poprawki układu ceny, BEZ WDROŻENIA
+
+Zachowano CSS z PR #171 oraz wszystkie nowsze wpisy main, bez zmian cen i APK. Dodano samodzielny test regresyjny `python3 scripts/test_offer_price_layout.py` (Playwright/Chromium, fikcyjny HTML, bez sieci). Lokalnie na izolowanym fragmencie CSS: bez reguły błąd przy 768 px, z regułą zaliczone 320, 390, 768, 980 i 1280 px. Pełnego checkoutu ani testu rzeczywistej strony w tym przebiegu nie wykonano. Test nie jest podpięty do CI; standardowe CI nowego commitu do potwierdzenia. [PR #171](https://github.com/Domiono/Protokol/pull/171) pozostaje draft. Produkcja, prywatne kopie i dane niezmienione.
+
+# 02.12.2026 — cena i kaucja na kartach ofert w układzie komputerowym
+
+CSS wspólnego szablonu kart sprzętu zapobiega ściskaniu bloku ceny po wstawieniu formularza Mortii. Stawka, etykieta „/ doba” i kaucja nie łamią się przy szerokości komputerowej; układ mobilny bez zmian. Nie zmieniano kwot, formularza, danych ani APK (ostatnia wersja Android 1.7.39 / 54).
+
+Lokalny Chromium na kopii HTML oferty Bosch GWS 2200 z publicznym CSS i Mortii: odtworzono błąd przy 980 px, sprawdzono poprawkę przy 768, 980, 1280, 390 i 320 px. Bez wysyłania rezerwacji. Draft PR z gałęzi `codex/offer-price-desktop-20261202`; numer, CI i publikacja do potwierdzenia. Brak zmian na hostingu i brak synchronizacji prywatnych kopii.
 
 # 15.12.2026 — poprawki R-01/R-02 NA PRODUKCJI; stały proces GitHub Actions gotowy
 
@@ -27,6 +81,10 @@ Za zgodą właściciela dodano ręczny workflow `.github/workflows/booking-deplo
 W `server/protocol_sync.php` usunięto ciche pomijanie nieprawidłowych, zbyt dużych lub niemożliwych do zapisania zdjęć oraz nadmiarowych plików. Zapis oferty Androida jest teraz odrzucany z czytelną przyczyną, gdy którekolwiek żądane zdjęcie nie może zostać dołączone. Wcześniej zapisane w ramach tego samego żądania nowe pliki są wtedy usuwane, a katalog, stare zdjęcia i ceny pozostają bez zmian. Brak zdjęć nadal jest dozwolony dla starszych klientów. Nie zmieniono APK ani rzeczywistych danych klientów.
 
 Dodano regresję HTTP/PHP na fikcyjnym katalogu: błędny base64, dobre zdjęcie przed błędnym, przekroczenie sześciu zdjęć, nieprawidłowy typ pola, poprawny PNG i odrzucona edycja z zachowaniem starej galerii. Lokalny pełny test: do potwierdzenia; testy GitHub Actions: do potwierdzenia po otwarciu PR. Kod tylko na osobnej gałęzi, produkcja bez zmian. Pozostałe aspekty R-02 (zachowanie aplikacji podczas korekty błędu) wymagają weryfikacji na Androidzie.
+
+# 03.12.2026 — jedna stawka dodatków w ofercie szlifierki MSW-FG-250, OPUBLIKOWANE
+
+Usunięto powtórzone kwoty odkurzacza i tarczy do subitu z opisu, notatki cenowej i FAQ. Aktualne dopłaty są w sekcji dodatków i formularzu; stawka 50 zł za każde rozpoczęte 0,5 mm zużycia tarczy do betonu pozostaje w opisie. Bez zmiany cen, kaucji, opcji, rezerwacji i APK 1.7.40 (55). [PR #173](https://github.com/Domiono/Protokol/pull/173). [Publikacja #47111982786](https://github.com/Domiono/Protokol/actions/runs/47111982786) potwierdziła test syntetycznego katalogu, blokadę zapisu, prywatną kopię źródła, odczyt zwrotny, publiczną treść i niezmienione dane formularza. Prywatne kopie samych dzienników nie były aktualizowane.
 
 # 02.12.2026 — edycja dodatków w ofercie WWW i Android
 
@@ -709,9 +767,9 @@ Na polecenie właściciela po problemach z WebFTP przygotowano `deployment/morti
 |---|---|---|---|
 | R-01 | Wysoki | **CZĘŚCIOWO.** Serwer wykrywa ponowne `op_id` protokołów, ale `product_save` nowej oferty generuje identyfikator na serwerze i nie zapewnia pełnej idempotencji. Przy utraconym potwierdzeniu ponowiona kolejka może zduplikować produkt/zdjęcia. Dokończyć bezpieczne rozpoznawanie ponowionej operacji. | `server/protocol_sync.php` — `product_save`, `create`; `SyncManager.applyAcknowledgements`. |
 | R-02 | Wysoki | **CZĘŚCIOWO.** Android i API weryfikują format/wymiary/limit zdjęć i sprzątają osierocone pliki przy błędzie zapisu katalogu. API może jednak pominąć niepoprawne/za duże zdjęcie i zwrócić powodzenie całej oferty. Potrzebne jawne wyniki dla zdjęć, kompletność albo czytelny błąd bez utraty możliwości naprawy. | `server/protocol_sync.php` — pętla `photos_base64`; [#48](https://github.com/Domiono/Protokol/pull/48). |
-| R-03 | Średni | **CZĘŚCIOWO.** Zdjęcia usunięte *z edytowanej oferty* są sprzątane po udanym zapisie; panel WWW sprząta też zdjęcia po usunięciu oferty. W API Android `product_delete` usuwa wpis z katalogu, ale nie usuwa już nieużywanych plików. Dokończyć bezpieczne sprzątanie z kontrolą referencji. | `server/admin.php` — `delete`; `server/protocol_sync.php` — `product_delete`. |
+| R-03 | Średni | **W kodzie, bez wdrożenia.** [#179](https://github.com/Domiono/Protokol/pull/179) izoluje pliki kolejnych operacji i sprząta zdjęcia dopiero po zapisie katalogu, z zachowaniem współdzielonych plików. Nie obejmuje archiwalnych plików ani ponawiania po błędzie usuwania. | `server/protocol_sync.php`, `scripts/test_rental_api.py` |
 | R-04 | Średni | **CZĘŚCIOWO.** Odczyt wiadomości zapisuje się lokalnie i nie znika po zwykłej synchronizacji *tego samego urządzenia*. Brak uzgodnienia statusu między kilkoma telefonami/tabletami. Wymaga modelu serwerowego z uprawnieniami administratora i testami synchronizacji. | `MessageInbox.java`, `LocalStore.markMessageRead`, `protocol_sync.php?view=messages`. |
-| R-05 | Średni | **CZĘŚCIOWO.** Autozapis formularzy i podpisów dodano w PR #148; fizyczny test odzyskiwania nadal do potwierdzenia. Draft 30.12.2026 zabezpiecza przed przypadkowym odrzuceniem szkicu oferty przy wychodzeniu z edytora. Pozostałe ścieżki utraty szkicu wymagają osobnej weryfikacji. | `MainActivity.issueDraftWriter`, `productDraftWriter`, `ProtocolCameraStore`, `ProductCameraStore`. |
+| R-05 | Średni | **Częściowo.** Autozapis z #148 i potwierdzenie odrzucenia oferty w [#180](https://github.com/Domiono/Protokol/pull/180) obejmują anulowanie i systemowy przycisk Wstecz. Pozostają testy na urządzeniu i weryfikacja innych ścieżek utraty szkicu. | `MainActivity`, `ProductCameraStore`, `ProductDraftExitTest` |
 | R-06 | Niski | **DO ROZWAŻENIA.** Koperta wiadomości znajduje się w prawym górnym rogu **ekranu głównego**, ale nie jest globalnym paskiem widocznym we wszystkich widokach aplikacji. Decyzja produktowa, nie zgłoszona awaria. | `MainActivity.showHome`, `HomeInboxShortcut`. |
 | R-07 | Monitorować | **NIEUDOWODNIONE jako poprawione.** Wydajność LCP mobile pozostaje zmienna w ostatnim zapisanym audycie; nie podejmować optymalizacji bez nowego pomiaru i testu porównawczego. | [raport LCP](MOBILE-PERFORMANCE-2026-10-26.md). |
 
