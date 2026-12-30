@@ -1,3 +1,13 @@
+# 28.12.2026 — PR #171: synchronizacja poprawki układu ceny, BEZ WDROŻENIA
+
+Zachowano CSS z PR #171 oraz wszystkie nowsze wpisy main, bez zmian cen i APK. Dodano samodzielny test regresyjny `python3 scripts/test_offer_price_layout.py` (Playwright/Chromium, fikcyjny HTML, bez sieci). Lokalnie na izolowanym fragmencie CSS: bez reguły błąd przy 768 px, z regułą zaliczone 320, 390, 768, 980 i 1280 px. Pełnego checkoutu ani testu rzeczywistej strony w tym przebiegu nie wykonano. Test nie jest podpięty do CI; standardowe CI nowego commitu do potwierdzenia. [PR #171](https://github.com/Domiono/Protokol/pull/171) pozostaje draft. Produkcja, prywatne kopie i dane niezmienione.
+
+# 02.12.2026 — cena i kaucja na kartach ofert w układzie komputerowym
+
+CSS wspólnego szablonu kart sprzętu zapobiega ściskaniu bloku ceny po wstawieniu formularza Mortii. Stawka, etykieta „/ doba” i kaucja nie łamią się przy szerokości komputerowej; układ mobilny bez zmian. Nie zmieniano kwot, formularza, danych ani APK (ostatnia wersja Android 1.7.39 / 54).
+
+Lokalny Chromium na kopii HTML oferty Bosch GWS 2200 z publicznym CSS i Mortii: odtworzono błąd przy 980 px, sprawdzono poprawkę przy 768, 980, 1280, 390 i 320 px. Bez wysyłania rezerwacji. Draft PR z gałęzi `codex/offer-price-desktop-20261202`; numer, CI i publikacja do potwierdzenia. Brak zmian na hostingu i brak synchronizacji prywatnych kopii.
+
 # 15.12.2026 — poprawki R-01/R-02 NA PRODUKCJI; stały proces GitHub Actions gotowy
 
 PR #175 i #176 są scalone. Wcześniejsze jednorazowe [wdrożenie #49507720944](https://github.com/Domiono/Protokol/actions/runs/49507720944) zakończyło się sukcesem 15.12.2026 ok. 10:27 czasu polskiego: prywatny backup, zapis i odczyt zwrotny `protocol_sync.php`, publiczna odpowiedź API 401 oraz SHA256 wdrożonego pliku `298803612aa5e50a2e05407a18ee3da119c7ff1a07902328c9a2734ea1573b69`. Nie publikowano nowego APK, nie zmieniano cen ani danych klientów.
