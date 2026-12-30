@@ -1,3 +1,11 @@
+# 30.12.2026 — układ ceny i historia opisu szlifierki • bez publikacji strony i APK
+
+Do głównej gałęzi trafił układ ceny i kaucji z [#171](https://github.com/Domiono/Protokol/pull/171) ([63c74a4](https://github.com/Domiono/Protokol/commit/63c74a4c42633f760ad63e0048b9879e10d450e9)). W [#173](https://github.com/Domiono/Protokol/pull/173) zachowano historię zmiany opisu szlifierki, która trafiła na stronę 3 grudnia. Nie uruchomiono ponownie skryptów publikujących. Obie gałęzie przeszły po 4 kontrole przed połączeniem dzienników ([#171](https://github.com/Domiono/Protokol/pull/171) – [testy operacji najmu](https://github.com/Domiono/Protokol/actions/runs/52255919772), [#173](https://github.com/Domiono/Protokol/pull/173) – [testy operacji najmu](https://github.com/Domiono/Protokol/actions/runs/52479072593)). Wersja Androida pozostaje 1.7.40 (55).
+
+# 29.12.2026 — agent: synchronizacja PR #173 z main, BEZ WDROŻENIA
+
+PR #173 dokumentuje historyczną korektę tekstu oferty szlifierki z 03.12.2026. Usunięto konflikt dwóch dzienników, zachowując wpisy obu gałęzi i niezmienione cztery pliki wcześniejszego mechanizmu korekty. Lokalnie zweryfikowano zgodność blob SHA `copy.php` i `test.php` z gałęzią, składnię obu plików oraz test `COPY_ONLY_TESTS_PASSED` na fikcyjnym katalogu. Pełny checkout i testy integracyjne lokalnie niedostępne; nowe CI do potwierdzenia. Nie uruchamiano `publish.py` ani `remote.php`, nie zmieniano cen, katalogu produkcyjnego, APK ani workflowów wdrożeniowych. PR pozostaje draft; nie ponawiać historycznej publikacji. [PR #173](https://github.com/Domiono/Protokol/pull/173).
+
 # 28.12.2026 — PR #171: synchronizacja poprawki układu ceny, BEZ WDROŻENIA
 
 Zachowano CSS z PR #171 oraz wszystkie nowsze wpisy main, bez zmian cen i APK. Dodano samodzielny test regresyjny `python3 scripts/test_offer_price_layout.py` (Playwright/Chromium, fikcyjny HTML, bez sieci). Lokalnie na izolowanym fragmencie CSS: bez reguły błąd przy 768 px, z regułą zaliczone 320, 390, 768, 980 i 1280 px. Pełnego checkoutu ani testu rzeczywistej strony w tym przebiegu nie wykonano. Test nie jest podpięty do CI; standardowe CI nowego commitu do potwierdzenia. [PR #171](https://github.com/Domiono/Protokol/pull/171) pozostaje draft. Produkcja, prywatne kopie i dane niezmienione.
@@ -21,6 +29,10 @@ Za zgodą właściciela dodano ręczny workflow `.github/workflows/booking-deplo
 W `server/protocol_sync.php` usunięto ciche pomijanie nieprawidłowych, zbyt dużych lub niemożliwych do zapisania zdjęć oraz nadmiarowych plików. Zapis oferty Androida jest teraz odrzucany z czytelną przyczyną, gdy którekolwiek żądane zdjęcie nie może zostać dołączone. Wcześniej zapisane w ramach tego samego żądania nowe pliki są wtedy usuwane, a katalog, stare zdjęcia i ceny pozostają bez zmian. Brak zdjęć nadal jest dozwolony dla starszych klientów. Nie zmieniono APK ani rzeczywistych danych klientów.
 
 Dodano regresję HTTP/PHP na fikcyjnym katalogu: błędny base64, dobre zdjęcie przed błędnym, przekroczenie sześciu zdjęć, nieprawidłowy typ pola, poprawny PNG i odrzucona edycja z zachowaniem starej galerii. Lokalny pełny test: do potwierdzenia; testy GitHub Actions: do potwierdzenia po otwarciu PR. Kod tylko na osobnej gałęzi, produkcja bez zmian. Pozostałe aspekty R-02 (zachowanie aplikacji podczas korekty błędu) wymagają weryfikacji na Androidzie.
+
+# 03.12.2026 — jedna stawka dodatków w ofercie szlifierki MSW-FG-250, OPUBLIKOWANE
+
+Usunięto powtórzone kwoty odkurzacza i tarczy do subitu z opisu, notatki cenowej i FAQ. Aktualne dopłaty są w sekcji dodatków i formularzu; stawka 50 zł za każde rozpoczęte 0,5 mm zużycia tarczy do betonu pozostaje w opisie. Bez zmiany cen, kaucji, opcji, rezerwacji i APK 1.7.40 (55). [PR #173](https://github.com/Domiono/Protokol/pull/173). [Publikacja #47111982786](https://github.com/Domiono/Protokol/actions/runs/47111982786) potwierdziła test syntetycznego katalogu, blokadę zapisu, prywatną kopię źródła, odczyt zwrotny, publiczną treść i niezmienione dane formularza. Prywatne kopie samych dzienników nie były aktualizowane.
 
 # 02.12.2026 — ustawianie cen dodatków przy dodawaniu i edycji sprzętu
 
