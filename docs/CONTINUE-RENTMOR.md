@@ -1,3 +1,17 @@
+# 30.12.2026 — sprzątanie zdjęć ofert • bez publikacji strony i APK
+
+Eksport PDF trafił do [#174](https://github.com/Domiono/Protokol/pull/174) ([cea123c](https://github.com/Domiono/Protokol/commit/cea123cb5f33a684475694af06ac053b096150f8)). Poprawka R-03 w [#179](https://github.com/Domiono/Protokol/pull/179) przeszła 4 kontrole przed połączeniem dzienników, w tym [testy operacji najmu](https://github.com/Domiono/Protokol/actions/runs/50763911083) z testem API. Zmiana dotyczy przyszłych operacji przy usuwaniu ofert. Nie usuwano żadnych plików na hostingu. Android pozostaje w kodzie w wersji 1.7.41 (56).
+
+# 21.12.2026 — R-03: sprzątanie zdjęć po usunięciu oferty Android (DRAFT, BEZ WDROŻENIA)
+
+Potwierdzono w `server/protocol_sync.php`: `product_delete` usuwa wpis, lecz nie zbiera nazw jego zdjęć. Dodatkowo listy plików były inicjalizowane tylko w gałęzi zapisu oferty; nieudane usunięcie w tej samej paczce synchronizacji mogło usunąć zdjęcia wcześniej skutecznie zapisanej oferty.
+
+Zmiana zbiera wyłącznie zdjęcia usuwanej oferty, inicjalizuje listy odrębnie dla każdej operacji i korzysta z istniejącego sprzątania pod blokadą katalogu po udanym atomowym zapisie. Chroni wspólne zdjęcia i ogranicza kasowanie do prostych nazw obrazów JPG/JPEG, PNG, WebP i GIF w uploads. Nie skanuje historycznych osieroconych plików, nie migruje danych ani nie zmienia uprawnień, cen czy APK.
+
+Test regresyjny w `scripts/test_rental_api.py`: usunięcie pierwszej i ostatniej referencji, odmowa asystentowi, brak ingerencji poza katalogiem lub w pliki niebędące obrazami, nieudane usunięcie po udanym zapisie zdjęcia w jednej paczce. Pełny lokalny test HTTP niedostępny: brak checkout repo i DNS GitHuba w kontenerze. CI i PR: do potwierdzenia. Ryzyko: sprzątanie best-effort, plik może pozostać przy błędzie systemu plików; historyczne pliki i publikacja poza zakresem. PRODUKCJA NIEZMIENIONA.
+
+Izolowany lokalny test przeniesionego fragmentu PHP: składnia, sprzątanie zdjęć i ochrona wcześniejszego uploadu zaliczone; nie zastępuje testu HTTP. Pierwsze CI: kalendarz i bezpieczeństwo zaliczone; edytor ofert odrzucił wcześniejszy test statyczny, który utożsamiał inicjalizację pustej listy z zapisem pliku. Zmieniono asercję na sprawdzenie obu walidacji przed rzeczywistym zapisem zdjęcia; ponowne CI do potwierdzenia. [PR #179](https://github.com/Domiono/Protokol/pull/179).
+
 # 30.12.2026 — statystyki najmu w PDF • bez publikacji strony i APK
 
 Historia korekty opisu szlifierki jest już w [#173](https://github.com/Domiono/Protokol/pull/173) ([3bf3f27](https://github.com/Domiono/Protokol/commit/3bf3f274f90d34eacee80b5d97f39f57ddd631c2)). Dołączono wpisy z [#174](https://github.com/Domiono/Protokol/pull/174) o eksporcie statystyk do PDF. Kod tej poprawki przeszedł 4 kontrole przed połączeniem dzienników, w tym [testy operacji najmu](https://github.com/Domiono/Protokol/actions/runs/49774882667). Wersja w kodzie to 1.7.41 (56). Do sprawdzenia na urządzeniu pozostają zapis i udostępnianie PDF.

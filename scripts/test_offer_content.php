@@ -37,7 +37,11 @@ check(rm_offer_revision($p)!==rm_offer_revision(array_replace($p,['price'=>140])
 $new=rm_offer_for_editor([]);$new['offer_content']['intro']='Nowa oferta';check(isset(rm_save_offer_content([],$new)['offer_content']),'New offer works');
 $source=file_get_contents(__DIR__.'/../server/protocol_sync.php');
 check(strpos($source,"if ($"."role !== 'admin')",strpos($source,"if ($"."action === 'product_save'"))<strpos($source,'rm_save_offer_content($old,$op)'),'Admin check before save');
-check(strpos($source,'rm_save_offer_content($old,$op)')<strpos($source,'$newPhotoFiles=[]'),'Validation before photo writes');
+$contentValidation = strpos($source,'rm_save_offer_content($old,$op)');
+$optionValidation = strpos($source,'rm_save_booking_options($old,$op)');
+$photoWrite = strpos($source,'file_put_contents($destination,$binary,LOCK_EX)');
+check($contentValidation !== false && $optionValidation !== false && $photoWrite !== false
+    && $contentValidation < $photoWrite && $optionValidation < $photoWrite,'Validation before photo writes');
 check(str_contains($source,"array_replace($"."old,$"."item,$"."offerContent,$"."bookingOptions)"),'Unknown product properties preserved');
 echo "PASS: full offer defaults, CRUD, shared values, concurrency, legacy clients, escaping, links, limits, new offers and integration\n";
 

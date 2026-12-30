@@ -414,6 +414,9 @@ foreach ($operations as $op) {
         $items = rm_read_json_file($file, []);
         $id = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($op['product_id'] ?? $op['id'] ?? ''));
         $createOpHash = '';
+        // File lists belong to this operation, not the entire sync batch.
+        $removedImages=[];
+        $newPhotoFiles=[];
         if ($action === 'product_save' && $id === '' && empty($op['product_id'])) {
             // The UUID is stable in Android's offline queue. Keep only its hash
             // alongside the offer so create + deduplication marker commit atomically.
@@ -435,6 +438,13 @@ foreach ($operations as $op) {
             }
         }
         if ($action === 'product_delete') {
+            if ($id !== '') {
+                foreach ($items as $product) {
+                    if ((string)($product['id']??'') === $id && is_array($product['images']??null)) {
+                        foreach ($product['images'] as $photo) $removedImages[]=$photo;
+                    }
+                }
+            }
             $before=count($items);
             $items=array_values(array_filter($items,fn($p)=>(string)($p['id']??'')!==$id));
             $ok=$id!=='' && count($items)<$before;
@@ -462,7 +472,6 @@ foreach ($operations as $op) {
             }
             $oldImages=is_array($old['images']??null)?array_values($old['images']):[];
             $images=$oldImages;
-            $removedImages=[];
             // Optional for backwards compatibility with older installed APKs.
             // Never allow the app to inject arbitrary server filenames.
             if(array_key_exists('keep_images',$op)){
@@ -478,7 +487,6 @@ foreach ($operations as $op) {
                 $images=array_values($keep);
                 $removedImages=array_values(array_diff($oldImages,$images));
             }
-            $newPhotoFiles=[];
             $photoData=$op['photos_base64']??[];
             $photoError='';
             $available=max(0,6-count($images));
@@ -531,13 +539,13 @@ foreach ($operations as $op) {
         }
         $ok=$ok && rm_write_json_atomic($file,$items);
         // Never strand images if the catalogue write fails.
-        if (!$ok) foreach(($newPhotoFiles ?? []) as $created) @unlink($created);
+        if (!$ok) foreach($newPhotoFiles as $created) @unlink($created);
         if ($ok && !empty($removedImages)) {
             // Remove a file only once no other product refers to it.
             $stillUsed=[];
             foreach($items as $product)foreach(($product['images']??[]) as $photo)if(is_string($photo))$stillUsed[$photo]=true;
             foreach($removedImages as $removed)if(is_string($removed)&&!isset($stillUsed[$removed])&&
-                preg_match('/^[a-zA-Z0-9_.-]+$/D',$removed)&&basename($removed)===$removed)
+                preg_match('/^[a-zA-Z0-9_.-]+\.(?:jpe?g|png|webp|gif)$/iD',$removed)&&basename($removed)===$removed)
                 @unlink(__DIR__.'/uploads/'.$removed);
         }
         flock($lock,LOCK_UN); fclose($lock);
