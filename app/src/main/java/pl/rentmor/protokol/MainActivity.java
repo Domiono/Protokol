@@ -419,7 +419,8 @@ public class MainActivity extends Activity {
         cm.removeAllCookies(removed->{cm.flush();runOnUiThread(()->showActivation());});
     }
     private boolean isOnline(){android.net.ConnectivityManager cm=(android.net.ConnectivityManager)getSystemService(CONNECTIVITY_SERVICE);android.net.Network n=cm.getActiveNetwork();return n!=null&&cm.getNetworkCapabilities(n)!=null&&cm.getNetworkCapabilities(n).hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET);}
-    private void addButton(String text,Runnable action){Button b=new Button(this);b.setText(text);boolean primary=text.contains("DODAJ")||text.contains("ZAPISZ")||text.contains("POTWIERDŹ");brandButton(b,primary);b.setOnClickListener(v->action.run());LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=4;lp.bottomMargin=5;root.addView(b,lp);}
+    private void addButton(String text,Runnable action){addActionButton(text,v->action.run());}
+    private Button addActionButton(String text,View.OnClickListener action){Button b=new Button(this);b.setText(text);boolean primary=text.contains("DODAJ")||text.contains("ZAPISZ")||text.contains("POTWIERDŹ");brandButton(b,primary);b.setOnClickListener(action);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=4;lp.bottomMargin=5;root.addView(b,lp);return b;}
     private EditText field(String hint){EditText e=new EditText(this);e.setSingleLine(false);e.setHint(hint);root.addView(e,new LinearLayout.LayoutParams(-1,-2));return e;}
     private EditText dateField(String hint,String initial){
         EditText e=field(hint);e.setText(initial);e.setFocusable(false);e.setClickable(true);e.setOnClickListener(v->showDatePicker(e));return e;
@@ -909,18 +910,20 @@ public class MainActivity extends Activity {
         updateSelectedProductPhotoPreviews();
         if(editing){name.setText(existing.optString("name"));desc.setText(existing.optString("desc"));price.setText(existing.optString("price"));deposit.setText(existing.optString("deposit"));seoTitle.setText(existing.optString("seo_title"));seoDesc.setText(existing.optString("seo_description"));olx.setText(existing.optString("olx"));for(int i=0;i<cats.length;i++)if(cats[i].equals(existing.optString("category")))category.setSelection(i);}
         TextView note=new TextView(this);note.setText("Po zapisaniu oferta zostanie opublikowana bezpośrednio na RentMor.pl.");note.setTextSize(12);note.setTextColor(0xff526174);note.setPadding(4,12,4,8);root.addView(note);
-        addButton(editing?"ZAPISZ ZMIANY I OPUBLIKUJ":"OPUBLIKUJ NA RENTMOR.PL",()->{
+        Button publishButton=addActionButton(editing?"ZAPISZ ZMIANY I OPUBLIKUJ":"OPUBLIKUJ NA RENTMOR.PL",v->{
+            if(!v.isEnabled())return;
             if(!isAdmin()){toast("Tylko administrator może publikować oferty.");showHome();return;}
             if(productPhotosLoading){toast("Trwa wczytywanie zdjęć. Zapisz po ich dodaniu.");return;}
             if(!isOnline()){toast("Do publikacji produktu potrzebny jest internet.");return;}
             String n=name.getText().toString().trim(),pr=price.getText().toString().trim(),de=deposit.getText().toString().trim();if(n.isEmpty()||pr.isEmpty()){toast("Podaj nazwę i cenę za dobę.");return;}
+            if(!tryStartOfferPublish(v))return;
             try{JSONObject op=new JSONObject();if(editing){op.put("product_id",existing.optString("id"));op.put("keep_images",new JSONArray(productExistingImages));}
                 op.put("name",n);op.put("desc",desc.getText().toString());op.put("category",cats[category.getSelectedItemPosition()]);op.put("price",pr);op.put("deposit",de.isEmpty()?"0":de);op.put("seo_title",seoTitle.getText().toString());op.put("seo_description",seoDesc.getText().toString());op.put("olx",olx.getText().toString());
                 contentEditor.applyTo(op);
                 bookingEditor.applyTo(op);
                 JSONArray photoData=new JSONArray();for(Bitmap bmp:productPhotos){ByteArrayOutputStream out=new ByteArrayOutputStream();Bitmap scaled=bmp;int max=1280;if(bmp.getWidth()>max||bmp.getHeight()>max){float scale=Math.min((float)max/bmp.getWidth(),(float)max/bmp.getHeight());scaled=Bitmap.createScaledBitmap(bmp,Math.max(1,Math.round(bmp.getWidth()*scale)),Math.max(1,Math.round(bmp.getHeight()*scale)),true);}scaled.compress(Bitmap.CompressFormat.JPEG,78,out);photoData.put(Base64.encodeToString(out.toByteArray(),Base64.NO_WRAP));if(scaled!=bmp)scaled.recycle();}op.put("photos_base64",photoData);
-                store.enqueue("product_save",op);new Thread(()->{try{sync.sync();runOnUiThread(()->{stopFormAutosave();clearProductPhotoDraft();toast("Oferta opublikowana na RentMor.pl.");siteProductsPage();});}catch(Exception e){runOnUiThread(()->toast("Nie udało się opublikować: "+e.getMessage()));}}).start();
-            }catch(Exception e){toast("Nie udało się przygotować oferty: "+e.getMessage());}
+                store.enqueue("product_save",op);new Thread(()->{try{sync.sync();runOnUiThread(()->{stopFormAutosave();clearProductPhotoDraft();toast("Oferta opublikowana na RentMor.pl.");siteProductsPage();});}catch(Exception e){runOnUiThread(()->{v.setEnabled(true);toast("Nie udało się opublikować: "+e.getMessage());});}}).start();
+            }catch(Exception e){v.setEnabled(true);toast("Nie udało się przygotować oferty: "+e.getMessage());}
         });
         productDraftWriter=()->{try{
             JSONObject draft=new JSONObject();draft.put("existing",existing==null?JSONObject.NULL:existing);
@@ -952,11 +955,21 @@ public class MainActivity extends Activity {
             }
             public void onNothingSelected(android.widget.AdapterView<?> p){}
         });
-        Runnable exitOffer=()->confirmProductDraftDiscard(this,()->{
-            stopFormAutosave();clearProductPhotoDraft();sitePage();
-        });
+        Runnable exitOffer=()->{
+            if(!publishButton.isEnabled()){toast("Trwa publikacja oferty. Poczekaj na wynik.");return;}
+            confirmProductDraftDiscard(this,()->{
+                stopFormAutosave();clearProductPhotoDraft();sitePage();
+            });
+        };
         protocolBackAction=exitOffer;
         addButton("ANULUJ / WRÓĆ",exitOffer);
+    }
+
+    /** Called on the UI thread, before creating a new operation with a fresh op_id. */
+    static boolean tryStartOfferPublish(View button){
+        if(!button.isEnabled())return false;
+        button.setEnabled(false);
+        return true;
     }
 
     static void confirmProductDraftDiscard(Activity activity,Runnable discard){
