@@ -130,24 +130,35 @@ with tempfile.TemporaryDirectory() as td:
   before=(p/'data.json').read_bytes()
   photo_offer=dict(product,name='Oferta ze zdjeciem')
   rejected=call(dict(photo_offer,photos_base64=['not-base64']))['results'][0]
-  assert not rejected['ok'] and rejected.get('error'),rejected
+  assert not rejected['ok'] and rejected.get('error') and rejected.get('permanent') is True,rejected
   assert (p/'data.json').read_bytes()==before
   assert list(uploads.iterdir())==[], 'Invalid upload left a file behind'
   rejected=call(dict(photo_offer,photos_base64=[tiny_png,'not-base64']))['results'][0]
-  assert not rejected['ok'] and rejected.get('error'),rejected
+  assert not rejected['ok'] and rejected.get('error') and rejected.get('permanent') is True,rejected
   assert (p/'data.json').read_bytes()==before
   assert list(uploads.iterdir())==[], 'Partial gallery persisted despite error'
   rejected=call(dict(photo_offer,photos_base64=[tiny_png]*7))['results'][0]
-  assert not rejected['ok'] and (p/'data.json').read_bytes()==before
+  assert not rejected['ok'] and rejected.get('permanent') is True and (p/'data.json').read_bytes()==before
   rejected=call(dict(photo_offer,photos_base64='not-an-array'))['results'][0]
-  assert not rejected['ok'] and (p/'data.json').read_bytes()==before
-  saved=call(dict(photo_offer,photos_base64=[tiny_png]))['results'][0]
+  assert not rejected['ok'] and rejected.get('permanent') is True and (p/'data.json').read_bytes()==before
+  # A storage failure is not a permanent input rejection: preserve the queued operation.
+  retryable=dict(photo_offer,op_id='photo-storage-retry',photos_base64=[tiny_png])
+  uploads.rmdir()
+  uploads.write_text('fixture blocking directory creation')
+  try:
+   rejected=call(retryable)['results'][0]
+   assert not rejected['ok'] and not rejected.get('permanent',False),rejected
+   assert (p/'data.json').read_bytes()==before
+  finally:
+   uploads.unlink()
+   uploads.mkdir()
+  saved=call(retryable)['results'][0]
   assert saved['ok'],saved
   gallery=next(item for item in json.loads((p/'data.json').read_text()) if item['id']==saved['id'])
   assert len(gallery['images'])==1 and (uploads/gallery['images'][0]).is_file()
   before=(p/'data.json').read_bytes()
   rejected=call(dict(photo_offer,product_id=saved['id'],keep_images=[],photos_base64=['invalid']))['results'][0]
-  assert not rejected['ok'] and (p/'data.json').read_bytes()==before
+  assert not rejected['ok'] and rejected.get('permanent') is True and (p/'data.json').read_bytes()==before
   assert (uploads/gallery['images'][0]).is_file(), 'Rejected edit deleted existing photo'
   # A failed delete later in the same HTTP batch must not roll back an earlier
   # successful upload. The per-operation file lists must never leak across operations.
