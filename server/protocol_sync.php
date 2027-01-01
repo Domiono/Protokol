@@ -489,6 +489,8 @@ foreach ($operations as $op) {
             }
             $photoData=$op['photos_base64']??[];
             $photoError='';
+            // Invalid input needs a corrected draft, while storage failures can be retried.
+            $photoPermanent=true;
             $available=max(0,6-count($images));
             if(!is_array($photoData) || !array_is_list($photoData) || count($photoData)>$available){
                 $photoError='Nieprawidłowa lista zdjęć. Oferta może zawierać maksymalnie 6 zdjęć.';
@@ -509,12 +511,14 @@ foreach ($operations as $op) {
                 $ext=['image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp'][$info['mime']];
                 $dir=__DIR__.'/uploads';
                 if(!is_dir($dir) && !@mkdir($dir,0755,true) && !is_dir($dir)){
+                    $photoPermanent=false;
                     $photoError='Nie udało się przygotować katalogu zdjęć.'; break;
                 }
                 $filename='sprzet_'.bin2hex(random_bytes(12)).'.'.$ext;
                 $destination=$dir.'/'.$filename;
                 if(@file_put_contents($destination,$binary,LOCK_EX)!==strlen($binary)){
                     @unlink($destination);
+                    $photoPermanent=false;
                     $photoError='Nie udało się zapisać zdjęcia. Oferta nie została zmieniona.'; break;
                 }
                 $images[]=$filename;
@@ -524,7 +528,7 @@ foreach ($operations as $op) {
                 // An invalid later photo must not leave earlier uploads or catalogue edits.
                 foreach($newPhotoFiles as $created) @unlink($created);
                 flock($lock,LOCK_UN); fclose($lock);
-                $results[]=['op_id'=>$opId,'ok'=>false,'error'=>$photoError];
+                $results[]=['op_id'=>$opId,'ok'=>false,'permanent'=>$photoPermanent,'error'=>$photoError];
                 continue;
             }
             $item=['id'=>$id,'name'=>htmlspecialchars($name,ENT_QUOTES,'UTF-8'),'category'=>$category,
